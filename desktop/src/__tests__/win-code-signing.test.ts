@@ -31,7 +31,7 @@ describe('Windows electron-builder metadata and config', () => {
   it('sets PE metadata fields without hardcoding publisherName for unsigned builds', () => {
     expect(ebConfig.productName).toBe('FelixisAPI');
     expect(ebConfig.copyright).toMatch(/Copyright/);
-    expect(pkg.author?.name).toBe('Tash Ahmed');
+    expect(pkg.author?.name).toBe('Farhaan');
     expect(pkg.description).toMatch(/^[\x20-\x7E]+$/);
     expect(ebConfig.win.requestedExecutionLevel).toBe('asInvoker');
     expect(ebConfig.win.signAndEditExecutable).toBe(true);
@@ -44,7 +44,7 @@ describe('Windows electron-builder metadata and config', () => {
   });
 
   it('passes electron-builder schema validation for both unsigned and SignPath-signed overrides', async () => {
-    await expect(validateConfiguration(ebConfig, () => {})).resolves.toBeUndefined();
+    await expect(validateConfiguration(ebConfig, () => { })).resolves.toBeUndefined();
 
     const parsed = configureBuildCommand(createYargs()).parse([
       '--win',
@@ -55,7 +55,7 @@ describe('Windows electron-builder metadata and config', () => {
     const normalized = normalizeOptions(parsed);
     const merged = doMergeConfigs([ebConfig, normalized.config]);
 
-    await expect(validateConfiguration(merged, () => {})).resolves.toBeUndefined();
+    await expect(validateConfiguration(merged, () => { })).resolves.toBeUndefined();
     expect(merged.win.signtoolOptions).toEqual({
       signingHashAlgorithms: ['sha256'],
       sign: './scripts/win-sign-hook.mjs',

@@ -43,10 +43,10 @@ async function render(state: DesktopUpdateState) {
   shell.__FREEAPI_UPDATER__ = {
     state: async () => state,
     check: async () => state,
-    subscribe: () => () => {},
+    subscribe: () => () => { },
   }
   await act(async () => {
-    root.render(<I18nProvider initialLocale="en"><UpdatesDialog open onOpenChange={() => {}} /></I18nProvider>)
+    root.render(<I18nProvider initialLocale="en"><UpdatesDialog open onOpenChange={() => { }} /></I18nProvider>)
   })
 }
 
@@ -55,7 +55,7 @@ describe('desktop update checks', () => {
     await render(unsupported)
     expect(fetchMock).toHaveBeenCalledWith('/api/update/check', expect.any(Object))
     expect(document.body.textContent).toContain('Update available')
-    expect(document.querySelector('a[href="https://github.com/tashfeenahmed/felixisapi/releases/latest"]')).not.toBeNull()
+    expect(document.querySelector('a[href="https://github.com/thefarhaan/felixisapi/releases/latest"]')).not.toBeNull()
     expect(document.body.textContent).not.toContain('Checking…')
   })
 
@@ -76,7 +76,7 @@ describe('desktop update checks', () => {
     await render({ phase: 'error', during: 'check', message: 'The update check ended without an answer' })
     expect(document.body.textContent).toContain('Could not check for updates.')
     expect(document.body.textContent).not.toContain('Checking…')
-    const link = document.querySelector('a[href="https://github.com/tashfeenahmed/felixisapi/releases/latest"]')
+    const link = document.querySelector('a[href="https://github.com/thefarhaan/felixisapi/releases/latest"]')
     expect(link?.textContent).toContain('Download update')
     expect([...document.querySelectorAll('button')].some(button => button.textContent === 'Try again')).toBe(true)
   })
@@ -88,7 +88,7 @@ describe('desktop update checks', () => {
     expect(document.body.textContent).toContain('It installs a second app with separate data.')
     expect(document.body.textContent).not.toContain('Update available')
     expect(document.querySelector('a[href="https://apps.microsoft.com/detail/9PBN6G8K2B7F"]')?.textContent).toContain('Open Store')
-    expect(document.querySelector('a[href="https://github.com/tashfeenahmed/felixisapi/releases/latest"]')).toBeNull()
+    expect(document.querySelector('a[href="https://github.com/thefarhaan/felixisapi/releases/latest"]')).toBeNull()
     // The pill this switch controls never shows in a Store build.
     expect(document.body.textContent).not.toContain('Automatic update check')
   })
@@ -104,7 +104,7 @@ describe('desktop update checks', () => {
     await render(unsupported)
     expect(document.body.textContent).not.toContain('This custom build cannot be compared with official main.')
     expect(document.body.textContent).toContain('Could not check for updates.')
-    expect(document.querySelector('a[href="https://github.com/tashfeenahmed/felixisapi/releases/latest"]')).not.toBeNull()
+    expect(document.querySelector('a[href="https://github.com/thefarhaan/felixisapi/releases/latest"]')).not.toBeNull()
     expect([...document.querySelectorAll('button')].some(button => button.textContent === 'Try again')).toBe(true)
   })
 

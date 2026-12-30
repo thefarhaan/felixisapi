@@ -27,7 +27,7 @@ function isNetworkError(message: string): boolean {
 }
 
 const DOCKER_COMMAND = 'docker compose pull && docker compose up -d'
-const SOURCE_COMMAND = 'git fetch https://github.com/tashfeenahmed/felixisapi.git main && git merge --ff-only FETCH_HEAD && npm ci && npm run build'
+const SOURCE_COMMAND = 'git fetch https://github.com/thefarhaan/felixisapi.git main && git merge --ff-only FETCH_HEAD && npm ci && npm run build'
 
 /**
  * The one place updates live: opened from the ⋯ menu or the update pill.
@@ -312,34 +312,34 @@ function UpdatesContent() {
 
   return (
     <>
-        <div className="flex items-start justify-between gap-4 px-5 pt-5">
-          <div className="min-w-0">
-            <DialogTitle>{t('settings.updatesTitle')}</DialogTitle>
-            <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">{subtitle}</p>
-          </div>
-          <DialogClose
-            aria-label={t('common.dismiss')}
-            className="-me-1 rounded-lg p-1 text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
-          >
-            <X className="size-4" />
-          </DialogClose>
+      <div className="flex items-start justify-between gap-4 px-5 pt-5">
+        <div className="min-w-0">
+          <DialogTitle>{t('settings.updatesTitle')}</DialogTitle>
+          <p className="mt-0.5 truncate font-mono text-xs text-muted-foreground">{subtitle}</p>
         </div>
-        <div ref={bodyRef} aria-live="polite" className="px-5 pt-4 pb-5">{body()}</div>
-        {autoCheck !== null && !store && (
-          <label className={`flex items-center justify-between gap-4 border-t px-5 py-3.5 text-sm ${checksOff ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
-            <span className="min-w-0">
-              <span className="block text-muted-foreground">{t('settings.autoUpdateCheck')}</span>
-              {checksOff && <span id="auto-check-off" className="mt-0.5 block text-xs text-muted-foreground/80">{t('updates.checksOffSwitch')}</span>}
-            </span>
-            <Switch
-              aria-label={t('settings.autoUpdateCheck')}
-              aria-describedby={checksOff ? 'auto-check-off' : undefined}
-              checked={checksOff ? false : autoCheck}
-              disabled={checksOff}
-              onCheckedChange={checked => void toggleAutoCheck(checked)}
-            />
-          </label>
-        )}
+        <DialogClose
+          aria-label={t('common.dismiss')}
+          className="-me-1 rounded-lg p-1 text-muted-foreground transition-colors outline-none hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50"
+        >
+          <X className="size-4" />
+        </DialogClose>
+      </div>
+      <div ref={bodyRef} aria-live="polite" className="px-5 pt-4 pb-5">{body()}</div>
+      {autoCheck !== null && !store && (
+        <label className={`flex items-center justify-between gap-4 border-t px-5 py-3.5 text-sm ${checksOff ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+          <span className="min-w-0">
+            <span className="block text-muted-foreground">{t('settings.autoUpdateCheck')}</span>
+            {checksOff && <span id="auto-check-off" className="mt-0.5 block text-xs text-muted-foreground/80">{t('updates.checksOffSwitch')}</span>}
+          </span>
+          <Switch
+            aria-label={t('settings.autoUpdateCheck')}
+            aria-describedby={checksOff ? 'auto-check-off' : undefined}
+            checked={checksOff ? false : autoCheck}
+            disabled={checksOff}
+            onCheckedChange={checked => void toggleAutoCheck(checked)}
+          />
+        </label>
+      )}
     </>
   )
 }

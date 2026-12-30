@@ -3,11 +3,11 @@
   "version": "0.16.92",
   "description": "FelixisAPI desktop app: local OpenAI-compatible LLM router",
   "author": {
-    "name": "Tash Ahmed",
-    "email": "tashfene@gmail.com",
-    "url": "https://github.com/tashfeenahmed"
+    "name": "Farhaan",
+    "email": "shaikmohammedfarhaan28@gmail.com",
+    "url": "http://github.com/thefarhaan/"
   },
-  "homepage": "https://felixisapi.co/",
+  "homepage": "http://github.com/thefarhaan/",
   "private": true,
   "type": "module",
   "main": "build/main.mjs",

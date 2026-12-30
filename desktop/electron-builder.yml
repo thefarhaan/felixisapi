@@ -1,6 +1,6 @@
 appId: com.felixisapi.desktop
 productName: FelixisAPI
-copyright: Copyright © 2026 Tash Ahmed
+copyright: Copyright © 2026 Farhaan
 directories:
   output: dist-electron
 files:
@@ -17,7 +17,7 @@ files:
 # attaches the files itself. See #703.
 publish:
   provider: github
-  owner: tashfeenahmed
+  owner: thefarhaan
   repo: felixisapi
 asar: true
 # Linux chrome-sandbox must be mode 4755 (setuid) in the .deb; otherwise
@@ -95,7 +95,7 @@ win:
 appx:
   identityName: TashAhmed.FelixisAPI
   publisher: CN=157744EA-1B8F-40BE-9B6E-1FE92036B40F
-  publisherDisplayName: Tash Ahmed
+  publisherDisplayName: Farhaan
   applicationId: FelixisAPI
   displayName: FelixisAPI
   backgroundColor: transparent

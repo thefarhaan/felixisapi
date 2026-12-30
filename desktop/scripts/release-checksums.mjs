@@ -97,7 +97,7 @@ export function formatReleaseNotesSection(entries) {
     sums,
     '```',
     '',
-    'Verify a Windows download in PowerShell with `Get-FileHash .\\<file> -Algorithm SHA256`, or on macOS/Linux with `shasum -a 256 <file>`. See the [Windows warning and hash verification guide](https://github.com/tashfeenahmed/felixisapi/blob/main/docs/en/install/04-windows-warnings.md).',
+    'Verify a Windows download in PowerShell with `Get-FileHash .\\<file> -Algorithm SHA256`, or on macOS/Linux with `shasum -a 256 <file>`. See the [Windows warning and hash verification guide](https://github.com/thefarhaan/felixisapi/blob/main/docs/en/install/04-windows-warnings.md).',
     END_MARKER,
   ].join('\n');
 }
