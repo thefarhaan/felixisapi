@@ -34,11 +34,6 @@ name: CLI release
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'cli/**'
-      - '.github/workflows/cli-release.yml'
 
 permissions:
   contents: read
