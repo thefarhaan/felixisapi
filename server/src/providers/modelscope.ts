@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { OpenAICompatProvider } from './openai-compat.js';
 import type { CompletionOptions, KeyValidationResult } from './base.js';
-import type { ChatCompletionChunk, ChatCompletionResponse, ChatMessage } from '@freellmapi/shared/types.js';
+import type { ChatCompletionChunk, ChatCompletionResponse, ChatMessage } from '@felixisapi/shared/types.js';
 import { recordQuotaObservationsFromResponse, type QuotaObservationContext } from '../services/provider-quota.js';
 
 const MODELSCOPE_BASE_URL = 'https://api-inference.modelscope.cn/v1';

@@ -1,29 +1,29 @@
-# freellmapi
+# felixisapi
 
-Point your coding agent at a [FreeLLMAPI](https://github.com/tashfeenahmed/freellmapi)
+Point your coding agent at a [FelixisAPI](https://github.com/thefarhaan/felixisapi)
 gateway in one command. The generators read the models your server is actually
 serving and write the config file each tool expects.
 
 ```bash
-npx freellmapi setup-claude --url http://localhost:3001 --api-key <your-key>
+npx felixisapi setup-claude --url http://localhost:3001 --api-key <your-key>
 ```
 
-No install step, no account. The unified API key comes from your FreeLLMAPI
+No install step, no account. The unified API key comes from your FelixisAPI
 dashboard (or the tray popover in the desktop app).
 
 ## Let your agent set it up (MCP)
 
-`npx -y freellmapi mcp` is an MCP server that installs FreeLLMAPI, links your agent to it, helps
+`npx -y felixisapi mcp` is an MCP server that installs FelixisAPI, links your agent to it, helps
 you add free provider keys, tests them, and then sends tasks to free models. It works before the
 router is installed.
 
 ```bash
-claude mcp add --scope user freellmapi -- npx -y freellmapi mcp
-codex mcp add freellmapi -- npx -y freellmapi mcp
+claude mcp add --scope user felixisapi -- npx -y felixisapi mcp
+codex mcp add felixisapi -- npx -y felixisapi mcp
 ```
 
-Then say "Set up FreeLLMAPI for me". Your keys never go into the chat.
-[Other agents, all tools and security →](https://github.com/tashfeenahmed/freellmapi/blob/main/docs/en/clients/03-setup-mcp.md)
+Then say "Set up FelixisAPI for me". Your keys never go into the chat.
+[Other agents, all tools and security →](https://github.com/thefarhaan/felixisapi/blob/main/docs/en/clients/03-setup-mcp.md)
 
 ## Commands
 
@@ -68,16 +68,16 @@ Then say "Set up FreeLLMAPI for me". Your keys never go into the chat.
 | `--profile NAME` | Name the generated profile/provider entry |
 | `--model ID` | Pin a specific model, a routing strategy such as `auto:fast`, or a named chain (`auto:<profile>`) instead of the catalog default |
 | `--dry-run` | Print the diff and write nothing |
-| `--undo` | `setup-codex` only: take FreeLLMAPI back out of Codex and restore your earlier model settings |
+| `--undo` | `setup-codex` only: take FelixisAPI back out of Codex and restore your earlier model settings |
 
-`FREELLMAPI_URL` and `FREELLMAPI_API_KEY` work in place of `--url` / `--api-key`.
+`FELIXISAPI_URL` and `FELIXISAPI_API_KEY` work in place of `--url` / `--api-key`.
 
 `launch` and `launch-codex` pass every other argument to the agent, in order:
 
 ```bash
-npx freellmapi launch-codex --yolo
-npx freellmapi launch -p "fix the failing tests"
-npx freellmapi launch -- --help   # after --, flags this CLI also uses (--help, --model...) go to the agent
+npx felixisapi launch-codex --yolo
+npx felixisapi launch -p "fix the failing tests"
+npx felixisapi launch -- --help   # after --, flags this CLI also uses (--help, --model...) go to the agent
 ```
 
 Other commands reject options they do not know.
@@ -85,23 +85,23 @@ Other commands reject options they do not know.
 ## Provider keys
 
 The `keys` commands use a **dashboard session token**. Set
-`FREELLMAPI_DASHBOARD_TOKEN`, or pass `--token TOKEN` to override it. This is the
+`FELIXISAPI_DASHBOARD_TOKEN`, or pass `--token TOKEN` to override it. This is the
 session returned by dashboard sign-in (stored in the signed-in browser's local
-storage as `freellmapi_dashboard_token`). The unified `--api-key` /
-`FREELLMAPI_API_KEY` used by coding agents cannot authenticate these commands.
+storage as `felixisapi_dashboard_token`). The unified `--api-key` /
+`FELIXISAPI_API_KEY` used by coding agents cannot authenticate these commands.
 The CLI does not log in or persist the dashboard token.
 
 ```bash
-export FREELLMAPI_URL=http://localhost:3001
-export FREELLMAPI_DASHBOARD_TOKEN='<dashboard-session-token>'
+export FELIXISAPI_URL=http://localhost:3001
+export FELIXISAPI_DASHBOARD_TOKEN='<dashboard-session-token>'
 
-npx freellmapi keys add groq                 # hidden provider-key prompt
-npx freellmapi keys add groq --key '<key>'   # non-interactive alternative
-FREELLMAPI_PROVIDER_KEY=<key> npx freellmapi keys add groq   # or piped stdin; keeps the key out of argv
-npx freellmapi keys list
-npx freellmapi keys test groq                # check every stored Groq key
-npx freellmapi keys test groq --id 7         # check one key
-npx freellmapi keys remove groq --id 7
+npx felixisapi keys add groq                 # hidden provider-key prompt
+npx felixisapi keys add groq --key '<key>'   # non-interactive alternative
+FELIXISAPI_PROVIDER_KEY=<key> npx felixisapi keys add groq   # or piped stdin; keeps the key out of argv
+npx felixisapi keys list
+npx felixisapi keys test groq                # check every stored Groq key
+npx felixisapi keys test groq --id 7         # check one key
+npx felixisapi keys remove groq --id 7
 ```
 
 `keys list` prints each key's ID, platform, enabled chat model count,
@@ -121,7 +121,7 @@ checks, including its policy of disabling a key after repeated confirmed failure
 
 Keyless providers skip the prompt. Custom endpoints need a URL and model
 registration, so create them in the dashboard; existing custom keys can be
-listed, tested, and removed here. Requests accept `--url` / `FREELLMAPI_URL` and
+listed, tested, and removed here. Requests accept `--url` / `FELIXISAPI_URL` and
 `--timeout MS` (30,000 ms per request by default). `--dry-run` is not supported for
 `keys`; it is rejected before any request.
 
@@ -132,21 +132,21 @@ rather than replacing it, and takes a timestamped backup before touching a file
 that already exists. `--dry-run` shows the exact diff first.
 
 Codex and the ChatGPT desktop app read the same settings file, so `setup-codex`
-switches both. `npx freellmapi setup-codex --undo` puts your earlier settings
+switches both. `npx felixisapi setup-codex --undo` puts your earlier settings
 back and keeps everything Codex added since. It needs no running gateway, so it
-also works after you uninstall FreeLLMAPI.
+also works after you uninstall FelixisAPI.
 
 The two `launch` commands never write credentials to disk at all — they inject
 them into the child process environment for that run only.
 
 ## Requirements
 
-Node.js >= 20.18. A running FreeLLMAPI gateway
-([install guide](https://github.com/tashfeenahmed/freellmapi/blob/main/docs/en/install/01-install.md)).
+Node.js >= 20.18. A running FelixisAPI gateway
+([install guide](https://github.com/thefarhaan/felixisapi/blob/main/docs/en/install/01-install.md)).
 
 ## Links
 
-- [Clients & coding agents guide](https://github.com/tashfeenahmed/freellmapi/blob/main/docs/en/clients/01-agent-clients.md)
-- [Issue tracker](https://github.com/tashfeenahmed/freellmapi/issues)
+- [Clients & coding agents guide](https://github.com/thefarhaan/felixisapi/blob/main/docs/en/clients/01-agent-clients.md)
+- [Issue tracker](https://github.com/thefarhaan/felixisapi/issues)
 
 MIT © Tashfeen Ahmed

@@ -8,7 +8,7 @@ import { MEDIA_PLATFORMS, TRANSCRIPTION_PLATFORMS, VIDEO_PLATFORMS } from './med
 import { SEARCH_ENGINE_PLATFORMS, SEARCH_MODALITY } from './search.js';
 import { DECISION_MODALITY, CATALOG_DECISION_PLATFORMS } from './decision.js';
 import { EMBEDDING_PLATFORMS } from './embeddings.js';
-import type { Platform } from '@freellmapi/shared/types.js';
+import type { Platform } from '@felixisapi/shared/types.js';
 import type { Scheduler } from '../lib/scheduler.js';
 import {
   applyAllModelOverrides,
@@ -44,7 +44,7 @@ const MEDIA_MODALITIES = new Set(['image', 'audio']);
  * app version added via migrations.
  */
 
-const DEFAULT_BASE_URL = 'https://api.freellmapi.co';
+const DEFAULT_BASE_URL = '';
 
 // The Ed25519 public key the production catalog is signed with. The private
 // half was generated on the catalog host and has never left it. Self-hosters
@@ -87,7 +87,7 @@ let fallbackFetch: FetchLike | null = null;
  * Register a second network stack for calls to the catalog service. The
  * desktop app passes Electron's net.fetch (Chromium: the OS certificate
  * verifier and system proxy, same as a browser). On some Windows PCs Node's
- * fetch could not complete the TLS handshake to api.freellmapi.co, so license
+ * fetch could not complete the TLS handshake to api.felixisapi.co, so license
  * activation always showed "HTTP 502" while the same URL opened fine in a
  * browser. Server and Docker installs never set this.
  */
@@ -1417,7 +1417,7 @@ let cachedLead: { baseUrl: string; newModels: number; atMs: number } | null = nu
  * then leaves the number out.
  */
 export async function getCatalogLead(now = Date.now()): Promise<number | null> {
-  if (process.env.CATALOG_SYNC_DISABLED === '1' || getCachedLicenseStatus()?.valid) return null;
+  if (process.env.CATALOG_SYNC_DISABLED === '1' || !process.env.CATALOG_SYNC_URL || getCachedLicenseStatus()?.valid) return null;
   const baseUrl = catalogBaseUrl();
   if (cachedLead?.baseUrl === baseUrl && now - cachedLead.atMs < LEAD_TTL_MS) return cachedLead.newModels;
   try {
@@ -1474,11 +1474,11 @@ let cancelRetryTimer: (() => void) | null = null;
 
 export function startCatalogSync(scheduler: Scheduler): void {
   if (cancelInterval) return;
-  if (process.env.CATALOG_SYNC_DISABLED === '1') {
-    console.log('[catalog-sync] disabled via CATALOG_SYNC_DISABLED=1');
+  reapplyCachedCatalog();
+  if (process.env.CATALOG_SYNC_DISABLED === '1' || !process.env.CATALOG_SYNC_URL) {
+    console.log('[catalog-sync] external sync disabled (local-only mode; set CATALOG_SYNC_URL to enable)');
     return;
   }
-  reapplyCachedCatalog();
   let failures = 0;
   const run = async () => {
     cancelRetryTimer?.();

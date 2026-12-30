@@ -8,7 +8,7 @@ import { Label } from '@/components/ui/label'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import type { ImportKey, ImportSelectedResponse, Platform, PreviewKey, PreviewResponse } from '../../../../shared/types'
-import { Upload } from 'lucide-react'
+import { ClipboardPaste, Upload } from 'lucide-react'
 import { useI18n } from '@/i18n'
 import { toast } from '@/lib/toast'
 import { CUSTOM_GROUP, LISTED_PLATFORMS } from './shared'
@@ -26,7 +26,9 @@ interface ImportRow extends PreviewKey {
 export function ImportKeysSection({ onImported }: { onImported?: () => void } = {}) {
   const { t } = useI18n()
   const queryClient = useQueryClient()
+  const [inputMode, setInputMode] = useState<'file' | 'paste'>('file')
   const [files, setFiles] = useState<File[]>([])
+  const [pastedText, setPastedText] = useState('')
   const [rows, setRows] = useState<ImportRow[]>([])
   const [skipped, setSkipped] = useState<string[]>([])
 
@@ -115,38 +117,94 @@ export function ImportKeysSection({ onImported }: { onImported?: () => void } = 
     importSelected.reset()
   }
 
+  function buildPastedFiles(raw: string): File[] {
+    const trimmed = raw.trim()
+    if (!trimmed) return []
+    const isJson = trimmed.startsWith('{') || trimmed.startsWith('[')
+    const filename = isJson ? 'pasted-keys.json' : 'pasted-keys.txt'
+    return [new File([trimmed], filename, { type: isJson ? 'application/json' : 'text/plain' })]
+  }
+
+  function handlePreview() {
+    const targetFiles = inputMode === 'paste' ? buildPastedFiles(pastedText) : files
+    if (targetFiles.length === 0) return
+    preview.mutate(targetFiles)
+  }
+
+  const canPreview = inputMode === 'paste' ? pastedText.trim().length > 0 : files.length > 0
+
   const previewButton = (
     <Button
       type="button"
       size="sm"
       variant="outline"
-      onClick={() => preview.mutate(files)}
-      disabled={files.length === 0 || preview.isPending}
+      onClick={handlePreview}
+      disabled={!canPreview || preview.isPending}
     >
-      <Upload className="size-3.5" />
+      {inputMode === 'paste' ? <ClipboardPaste className="size-3.5" /> : <Upload className="size-3.5" />}
       {preview.isPending ? t('keys.previewing') : t('keys.previewFiles')}
     </Button>
   )
 
   const innerContent = (
     <>
-        <div className="flex flex-wrap items-end gap-3">
-          <div className="min-w-[260px] flex-1 space-y-1.5">
-            <Label className="text-xs">{t('keys.importFiles')}</Label>
-            <Input
-              type="file"
-              multiple
-              accept=".env,.json,.jsonc,.md,.txt,.csv"
-              onChange={chooseFiles}
-              className="cursor-pointer text-xs file:mr-2"
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            size="sm"
+            variant={inputMode === 'file' ? 'secondary' : 'ghost'}
+            onClick={() => { setInputMode('file'); setRows([]); setSkipped([]); preview.reset(); importSelected.reset() }}
+          >
+            <Upload className="size-3.5" />
+            Upload files
+          </Button>
+          <Button
+            type="button"
+            size="sm"
+            variant={inputMode === 'paste' ? 'secondary' : 'ghost'}
+            onClick={() => { setInputMode('paste'); setRows([]); setSkipped([]); preview.reset(); importSelected.reset() }}
+          >
+            <ClipboardPaste className="size-3.5" />
+            Paste keys / text
+          </Button>
+        </div>
+
+        {inputMode === 'file' ? (
+          <div className="flex flex-wrap items-end gap-3">
+            <div className="min-w-[260px] flex-1 space-y-1.5">
+              <Label className="text-xs">{t('keys.importFiles')}</Label>
+              <Input
+                type="file"
+                multiple
+                accept=".env,.json,.jsonc,.md,.txt,.csv"
+                onChange={chooseFiles}
+                className="cursor-pointer text-xs file:mr-2"
+              />
+            </div>
+            {files.length > 0 && (
+              <span className="pb-1 text-xs text-muted-foreground">
+                {t('keys.importFileCount', { count: files.length })}
+              </span>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-1.5">
+            <Label className="text-xs">Paste API keys, .env lines, CSV, or exported JSON</Label>
+            <textarea
+              value={pastedText}
+              onChange={(e) => {
+                setPastedText(e.target.value)
+                setRows([])
+                setSkipped([])
+                preview.reset()
+                importSelected.reset()
+              }}
+              rows={5}
+              placeholder={"gsk_...\nAIza...\nsk-or-v1-...\nGROQ_API_KEY=gsk_..."}
+              className="w-full rounded-xl border bg-background/60 px-3 py-2 font-mono text-xs text-foreground placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             />
           </div>
-          {files.length > 0 && (
-            <span className="pb-1 text-xs text-muted-foreground">
-              {t('keys.importFileCount', { count: files.length })}
-            </span>
-          )}
-        </div>
+        )}
 
         {preview.isError && (
           <p className="mt-3 text-xs text-destructive">{(preview.error as Error).message}</p>

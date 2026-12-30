@@ -21,7 +21,7 @@ export function canonicalRoot(url: string): string {
 }
 
 export function statePath(homeDir = os.homedir()): string {
-  return path.join(homeDir, '.freellmapi', 'mcp.json');
+  return path.join(homeDir, '.felixisapi', 'mcp.json');
 }
 
 export function loadState(homeDir?: string): McpState {

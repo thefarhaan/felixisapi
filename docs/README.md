@@ -1,4 +1,4 @@
-# FreeLLMAPI documentation
+# FelixisAPI documentation
 
 Pick a language:
 

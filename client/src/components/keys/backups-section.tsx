@@ -152,11 +152,38 @@ function BackupsPanel() {
     onSuccess: invalidate,
   })
 
+  const createAndDownload = useMutation({
+    meta: { silenceToast: true },
+    mutationFn: () =>
+      apiFetch<{ backup: BackupMeta }>('/api/backups', {
+        method: 'POST',
+        body: JSON.stringify({}),
+      }),
+    onSuccess: async result => {
+      toast.success(t('backups.created', { filename: result.backup.filename }))
+      invalidate()
+      await downloadBackupFile(result.backup.id, result.backup.filename)
+    },
+    onError: error => toast.error(error instanceof Error ? error.message : String(error)),
+  })
+
   const total = list?.total ?? 0
   const totalPages = Math.max(1, Math.ceil(total / pageSize))
 
   return (
     <div className="mt-5 space-y-6 border-t pt-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-background/40 px-3.5 py-2.5">
+        <span className="text-xs text-muted-foreground">Create a full snapshot and download it immediately.</span>
+        <Button
+          type="button"
+          size="sm"
+          onClick={() => createAndDownload.mutate()}
+          disabled={createAndDownload.isPending}
+        >
+          <Download className="size-3.5" />
+          {createAndDownload.isPending ? 'Creating…' : '1-Click Backup & Download'}
+        </Button>
+      </div>
       {/* What a dump does and does not carry: the one thing an operator must
           know before mailing the file to themselves. */}
       <p className="rounded-2xl bg-muted/50 px-3 py-2 text-xs text-muted-foreground">

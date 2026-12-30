@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- FelixisAPI Logo: Neo-Brutalist Cobalt F-Router -->
+  <!-- Hard offset shadow -->
+  <rect x="24" y="24" width="212" height="212" rx="48" fill="#0f172a"/>
+  <!-- Main cobalt rounded square -->
+  <rect x="14" y="14" width="212" height="212" rx="48" fill="#1746d4" stroke="#0f172a" stroke-width="8"/>
+  <!-- Subtle inner corner brackets -->
+  <path d="M36 52 Q36 36 52 36 M188 36 Q204 36 204 52 M36 188 Q36 204 52 204 M188 204 Q204 204 204 188" fill="none" stroke="#dbeafe" stroke-opacity="0.7" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- Top F-arm pipe (white with dark ink outline) -->
+  <path d="M68 180 L68 96 Q68 74 90 74 L138 74" fill="none" stroke="#0f172a" stroke-width="26" stroke-linecap="butt" stroke-linejoin="round"/>
+  <path d="M68 177 L68 96 Q68 74 90 74 L138 74" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="butt" stroke-linejoin="round"/>
+
+  <!-- Middle F-arm pipe (white with dark ink outline) -->
+  <path d="M68 180 L68 134 Q68 114 88 114 L126 114" fill="none" stroke="#0f172a" stroke-width="26" stroke-linecap="butt" stroke-linejoin="round"/>
+  <path d="M68 177 L68 134 Q68 114 88 114 L126 114" fill="none" stroke="#ffffff" stroke-width="18" stroke-linecap="butt" stroke-linejoin="round"/>
+
+  <!-- Internal blue flow line & arrows -->
+  <path d="M68 168 L68 96 Q68 74 90 74 L128 74" fill="none" stroke="#1746d4" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M68 134 Q68 114 88 114 L116 114" fill="none" stroke="#1746d4" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M64 152 L68 145 L72 152 M64 102 L68 95 L72 102 M104 70 L111 74 L104 78 M102 110 L109 114 L102 118" fill="none" stroke="#1746d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Branch connectors from top hub -->
+  <line x1="142" y1="74" x2="174" y2="52" stroke="#0f172a" stroke-width="9" stroke-linecap="round"/>
+  <line x1="142" y1="74" x2="188" y2="74" stroke="#0f172a" stroke-width="9" stroke-linecap="round"/>
+  <line x1="142" y1="74" x2="174" y2="96" stroke="#0f172a" stroke-width="9" stroke-linecap="round"/>
+  <line x1="142" y1="74" x2="174" y2="52" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <line x1="142" y1="74" x2="188" y2="74" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+  <line x1="142" y1="74" x2="174" y2="96" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Branch connector from middle hub -->
+  <line x1="130" y1="114" x2="162" y2="146" stroke="#0f172a" stroke-width="9" stroke-linecap="round"/>
+  <line x1="130" y1="114" x2="162" y2="146" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Outer white ring nodes -->
+  <circle cx="174" cy="52" r="10" fill="#ffffff" stroke="#0f172a" stroke-width="4.5"/>
+  <circle cx="188" cy="74" r="10" fill="#ffffff" stroke="#0f172a" stroke-width="4.5"/>
+  <circle cx="174" cy="96" r="10" fill="#ffffff" stroke="#0f172a" stroke-width="4.5"/>
+  <circle cx="162" cy="146" r="10" fill="#ffffff" stroke="#0f172a" stroke-width="4.5"/>
+
+  <!-- Lime-green active hub nodes -->
+  <circle cx="142" cy="74" r="12" fill="#bef264" stroke="#ffffff" stroke-width="3.5"/>
+  <circle cx="130" cy="114" r="12" fill="#bef264" stroke="#ffffff" stroke-width="3.5"/>
+</svg>

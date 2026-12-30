@@ -58,7 +58,7 @@ describe('fetchInProcess', () => {
   });
 
   it('carries a 25 MB upload and a 25 MB download unchanged', async () => {
-    const big = Buffer.alloc(25 * 1024 * 1024, 'freellmapi');
+    const big = Buffer.alloc(25 * 1024 * 1024, 'felixisapi');
     const server = serve(async (req, res) => res.end(await readBody(req)));
     const res = await fetchInProcess(server, new Request(BASE, { method: 'POST', body: big }));
     expect(Buffer.from(await res.arrayBuffer()).equals(big)).toBe(true);

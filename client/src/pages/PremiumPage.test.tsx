@@ -17,7 +17,7 @@ beforeEach(() => { api.mockReset(); container = document.createElement('div'); d
 afterEach(() => { act(() => root.unmount()); container.remove() })
 
 const free = {
-  hasKey: false, maskedKey: null, license: null, siteUrl: 'https://freellmapi.co',
+  hasKey: false, maskedKey: null, license: null, siteUrl: 'https://felixisapi.co',
   catalog: { baseUrl: '', appliedVersion: '2026.12.24', appliedTier: 'monthly', lastSyncMs: null, lastError: null },
 }
 const license = { valid: true, plan: 'lifetime', status: 'active', expiresAt: null, checkedAtMs: 0 }
@@ -38,7 +38,7 @@ it('puts the offer first for a free install, with the number and a link that nam
   expect(offer()!.textContent).toContain('1,331')
   expect(offer()!.textContent).toContain('your own provider keys')
   expect(offer()!.querySelector('a')!.getAttribute('href'))
-    .toBe('https://freellmapi.co/pricing?utm_source=dashboard&utm_medium=premium_page&utm_campaign=premium')
+    .toBe('https://felixisapi.co/pricing?utm_source=dashboard&utm_medium=premium_page&utm_campaign=premium')
 })
 
 it.each([

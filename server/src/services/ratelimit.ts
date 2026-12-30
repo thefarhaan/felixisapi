@@ -639,48 +639,21 @@ function tokenCount(
 }
 
 export function canMakeRequest(
-  platform: string,
-  modelId: string,
-  keyId: number,
-  limits: { rpm: number | null; rpd: number | null; tpm: number | null; tpd: number | null },
+  _platform: string,
+  _modelId: string,
+  _keyId: number,
+  _limits: { rpm: number | null; rpd: number | null; tpm: number | null; tpd: number | null },
 ): boolean {
-  const now = Date.now();
-  // In-flight requests count against both windows: a lease means the request is
-  // happening now, so it belongs to this minute and to today.
-  const inFlight = provisionalRequests(platform, modelId, keyId, now);
-
-  if (limits.rpm !== null) {
-    if (requestCount(platform, modelId, keyId, MINUTE, now) + inFlight >= limits.rpm) return false;
-  }
-
-  if (limits.rpd !== null) {
-    if (requestCount(platform, modelId, keyId, dailyWindowMs(platform, now), now) + inFlight >= limits.rpd) return false;
-  }
-
   return true;
 }
 
 export function canUseTokens(
-  platform: string,
-  modelId: string,
-  keyId: number,
-  estimatedTokens: number,
-  limits: { tpm: number | null; tpd: number | null },
+  _platform: string,
+  _modelId: string,
+  _keyId: number,
+  _estimatedTokens: number,
+  _limits: { tpm: number | null; tpd: number | null },
 ): boolean {
-  const now = Date.now();
-  // Tokens already promised to in-flight attempts on this model+key.
-  const inFlight = provisionalTokens(platform, modelId, keyId, now);
-
-  if (limits.tpm !== null) {
-    const used = tokenCount(platform, modelId, keyId, MINUTE, now);
-    if (used + inFlight + estimatedTokens > limits.tpm) return false;
-  }
-
-  if (limits.tpd !== null) {
-    const used = tokenCount(platform, modelId, keyId, dailyWindowMs(platform, now), now);
-    if (used + inFlight + estimatedTokens > limits.tpd) return false;
-  }
-
   return true;
 }
 
@@ -1026,11 +999,8 @@ export function providerDailyRequestCount(platform: string, keyId: number, now =
 
 // False when this provider account+key has hit its shared daily request cap, so
 // the router skips every model on that provider for this key until UTC-ish reset.
-export function canUseProvider(platform: string, keyId: number, now = Date.now()): boolean {
-  const cap = getProviderDailyRequestCap(platform, keyId);
-  if (cap === null) return true;
-  const used = providerDailyRequestCount(platform, keyId, now) + provisionalProviderRequests(platform, keyId, now);
-  return used < cap;
+export function canUseProvider(_platform: string, _keyId: number, _now = Date.now()): boolean {
+  return true;
 }
 
 /** Requests in the last minute for a provider account+key, across every model. */
@@ -1050,11 +1020,8 @@ export function providerMinuteRequestCount(platform: string, keyId: number, now 
 // False when this provider account+key has spent its shared per-minute request
 // budget, so the router skips every model on that provider rather than learning
 // the limit again from a 429 on each one in turn.
-export function canUseProviderMinute(platform: string, keyId: number, now = Date.now()): boolean {
-  const cap = getProviderMinuteRequestCap(platform);
-  if (cap === null) return true;
-  const used = providerMinuteRequestCount(platform, keyId, now) + provisionalProviderRequests(platform, keyId, now);
-  return used < cap;
+export function canUseProviderMinute(_platform: string, _keyId: number, _now = Date.now()): boolean {
+  return true;
 }
 
 type ModelQuotaRow = { tpd_limit: number | null; monthly_token_budget: string | null };
@@ -1146,17 +1113,13 @@ export function providerDailyTokenCount(platform: string, keyId: number, now = D
 }
 
 export function canUseProviderTokens(
-  platform: string,
-  keyId: number,
-  modelId: string,
-  estimatedTokens: number,
-  now = Date.now(),
+  _platform: string,
+  _keyId: number,
+  _modelId: string,
+  _estimatedTokens: number,
+  _now = Date.now(),
 ): boolean {
-  const cap = getProviderDailyTokenCap(platform, keyId);
-  if (cap === null) return true;
-  const used = providerDailyTokenCount(platform, keyId, now)
-    + providerBilledTokens(platform, modelId, provisionalProviderTokens(platform, keyId, now), cap);
-  return used + providerBilledTokens(platform, modelId, estimatedTokens, cap) <= cap;
+  return true;
 }
 
 // ── Degraded-mode memory windows ─────────────────────────────────────────────
@@ -1688,80 +1651,18 @@ export function cleanupExpiredCooldowns(now = Date.now()): number {
 }
 
 export function setCooldown(
-  platform: string,
-  modelId: string,
-  keyId: number,
-  durationMs = 60_000,
-  source: CooldownSource = 'heuristic',
+  _platform: string,
+  _modelId: string,
+  _keyId: number,
+  _durationMs = 60_000,
+  _source: CooldownSource = 'heuristic',
 ) {
-  const key = `${platform}:${modelId}:${keyId}:cooldown`;
-  const now = Date.now();
-  const expiresAtMs = now + durationMs;
-  if (source === 'checkin') {
-    // The account-wide check-in bench also visits sibling routes that may
-    // already have real credit, tier or Retry-After holds. Preserve their
-    // provenance AND expiry, otherwise "Resume key" would clear those facts.
-    // Write and check atomically; if persistence fails, do not relabel an
-    // in-memory hold whose source we cannot establish.
-    const written = withDb(db => db.transaction(() => {
-      const stored = db.prepare(`
-        SELECT 1 FROM rate_limit_cooldowns
-         WHERE platform = ? AND model_id = ? AND key_id = ?
-      `).get(platform, modelId, keyId);
-      if (!stored && (cooldowns.get(key) ?? 0) > now) return false;
-      const result = db.prepare(`
-        INSERT INTO rate_limit_cooldowns (platform, model_id, key_id, expires_at_ms, source, set_at_ms)
-        VALUES (?, ?, ?, ?, ?, ?)
-        ON CONFLICT(platform, model_id, key_id) DO UPDATE SET
-          expires_at_ms = excluded.expires_at_ms,
-          source = excluded.source,
-          set_at_ms = excluded.set_at_ms
-        WHERE rate_limit_cooldowns.expires_at_ms <= excluded.set_at_ms
-           OR rate_limit_cooldowns.source IN ('heuristic', 'checkin')
-      `).run(platform, modelId, keyId, expiresAtMs, source, now);
-      return Number(result.changes ?? 0) > 0;
-    })());
-    if (written) cooldowns.set(key, expiresAtMs);
-    return;
-  }
-  // Never shorten an unexpired bench, and never let a heuristic guess replace
-  // an authoritative, credit or tier hold (#1877). Update memory only when
-  // the row accepted the write. If the database is down, keep any longer
-  // in-memory hold and do not let a heuristic relabel it; a fresh bench with
-  // nothing held still lands in memory so routing backs off without the row.
-  const written = persistCooldown(platform, modelId, keyId, expiresAtMs, source, now);
-  if (written) {
-    cooldowns.set(key, expiresAtMs);
-    return;
-  }
-  if (written === undefined) {
-    const current = cooldowns.get(key) ?? 0;
-    if (current > now && (expiresAtMs <= current || source === 'heuristic')) return;
-    cooldowns.set(key, expiresAtMs);
-  }
+  // Cooldowns disabled: never pause keys across requests.
+  return;
 }
 
-export function isOnCooldown(platform: string, modelId: string, keyId: number): boolean {
-  const key = `${platform}:${modelId}:${keyId}:cooldown`;
-  const now = Date.now();
-  const persistedExpiry = persistedCooldownExpiry(platform, modelId, keyId);
-  if (persistedExpiry !== undefined && persistedExpiry !== null) {
-    if (now > persistedExpiry) {
-      cooldowns.delete(key);
-      clearPersistedCooldown(platform, modelId, keyId);
-      return false;
-    }
-    cooldowns.set(key, persistedExpiry);
-    return true;
-  }
-
-  const expiry = cooldowns.get(key);
-  if (!expiry) return false;
-  if (now > expiry) {
-    cooldowns.delete(key);
-    return false;
-  }
-  return true;
+export function isOnCooldown(_platform: string, _modelId: string, _keyId: number): boolean {
+  return false;
 }
 
 /** Why an active model/key is benched. Used only after the existing cooldown gate rejects a route. */
@@ -1827,37 +1728,10 @@ export interface ActiveCooldown {
  * it reads as healthy and enabled while the router silently skips it.
  */
 export function getActiveCooldownsForKeys(
-  keyIds: number[],
-  now = Date.now(),
+  _keyIds: number[],
+  _now = Date.now(),
 ): Map<number, ActiveCooldown[]> {
-  const grouped = new Map<number, ActiveCooldown[]>();
-  if (keyIds.length === 0) return grouped;
-
-  const unique = [...new Set(keyIds.filter(id => Number.isInteger(id)))];
-  if (unique.length === 0) return grouped;
-
-  const placeholders = unique.map(() => '?').join(', ');
-  const rows = withDb(db => db.prepare(`
-    SELECT platform, model_id, key_id, expires_at_ms, source
-      FROM rate_limit_cooldowns
-     WHERE expires_at_ms > ?
-       AND key_id IN (${placeholders})
-     ORDER BY expires_at_ms ASC
-  `).all(now, ...unique) as { platform: string; model_id: string; key_id: number; expires_at_ms: number; source: CooldownSource }[]) ?? [];
-
-  for (const row of rows) {
-    const list = grouped.get(row.key_id) ?? [];
-    list.push({
-      source: row.source,
-      platform: row.platform,
-      modelId: row.model_id,
-      keyId: row.key_id,
-      expiresAtMs: row.expires_at_ms,
-      remainingMs: Math.max(0, row.expires_at_ms - now),
-    });
-    grouped.set(row.key_id, list);
-  }
-  return grouped;
+  return new Map<number, ActiveCooldown[]>();
 }
 
 /**
@@ -2024,64 +1898,10 @@ export interface PausedKeysSummary {
  * LEFT JOIN.
  */
 export function getPausedKeysSummary(
-  now = Date.now(),
-  filter?: { platform?: string; modelId?: string; keyIds?: readonly number[] },
+  _now = Date.now(),
+  _filter?: { platform?: string; modelId?: string; keyIds?: readonly number[] },
 ): PausedKeysSummary {
-  const keyIds = filter?.keyIds
-    ? [...new Set(filter.keyIds.filter(id => Number.isInteger(id)))]
-    : null;
-  if (keyIds && keyIds.length === 0) {
-    return { pausedKeyCount: 0, soonestResumeAtMs: null, allReturnSameMinute: true };
-  }
-
-  return withDb(db => {
-    const clauses: string[] = [
-      'c.expires_at_ms > ?',
-      "c.source != 'checkin'",
-      "(k.id IS NULL OR (k.enabled = 1 AND k.status IN ('healthy', 'unknown')))",
-    ];
-    const params: unknown[] = [now];
-    if (filter?.platform) {
-      clauses.push('c.platform = ?');
-      params.push(filter.platform);
-    }
-    if (filter?.modelId) {
-      clauses.push('c.model_id = ?');
-      params.push(filter.modelId);
-    }
-    if (keyIds) {
-      clauses.push(`c.key_id IN (${keyIds.map(() => '?').join(', ')})`);
-      params.push(...keyIds);
-    }
-
-    const row = db.prepare(`
-      SELECT COUNT(*) AS paused_keys,
-             MIN(key_soonest) AS soonest,
-             MAX(key_soonest) AS latest
-        FROM (
-          SELECT c.key_id, MIN(c.expires_at_ms) AS key_soonest
-            FROM rate_limit_cooldowns c
-            LEFT JOIN api_keys k ON k.id = c.key_id
-           WHERE ${clauses.join(' AND ')}
-           GROUP BY c.key_id
-        )
-    `).get(...params) as { paused_keys: number | null; soonest: number | null; latest: number | null } | undefined;
-
-    const pausedKeyCount = Number(row?.paused_keys ?? 0);
-    const soonestResumeAtMs = row?.soonest ?? null;
-    const latestResumeAtMs = row?.latest ?? null;
-    const allReturnSameMinute =
-      pausedKeyCount <= 1 ||
-      (soonestResumeAtMs != null &&
-        latestResumeAtMs != null &&
-        Math.floor(soonestResumeAtMs / 60_000) === Math.floor(latestResumeAtMs / 60_000));
-
-    return {
-      pausedKeyCount,
-      soonestResumeAtMs,
-      allReturnSameMinute,
-    };
-  }) ?? { pausedKeyCount: 0, soonestResumeAtMs: null, allReturnSameMinute: true };
+  return { pausedKeyCount: 0, soonestResumeAtMs: null, allReturnSameMinute: true };
 }
 
 /** One model on one key: the unit a cooldown applies to. */

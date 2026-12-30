@@ -51,7 +51,7 @@ import { isToolBenched } from '../lib/tool-capability.js';
 import { parseModelScope, scopeAllows } from '../lib/model-scope.js';
 import { getKeyQuotaHeadroom, inferQuotaPoolKey } from './provider-quota.js';
 import type { BaseProvider } from '../providers/base.js';
-import type { Platform } from '@freellmapi/shared/types.js';
+import type { Platform } from '@felixisapi/shared/types.js';
 import { effectiveGoogleTarget } from '../lib/google-aliases.js';
 import type { Db } from '../db/types.js';
 
@@ -751,7 +751,7 @@ export function setPeakHoursConfig(patch: Partial<PeakHoursConfig>): void {
 //                       instead of being the next one to 429.
 const KEY_SELECTION_KEY = 'key_selection_strategy';
 const VALID_KEY_SELECTIONS: KeySelectionStrategy[] = ['auto', 'least-remaining', 'round-robin'];
-export const DEFAULT_KEY_SELECTION: KeySelectionStrategy = 'auto';
+export const DEFAULT_KEY_SELECTION: KeySelectionStrategy = 'round-robin';
 
 export function getKeySelectionStrategy(): KeySelectionStrategy {
   const raw = getSetting(KEY_SELECTION_KEY);

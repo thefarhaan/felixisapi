@@ -56,7 +56,7 @@ export async function logLoopbackState(check: () => Promise<LoopbackState> = che
     console.log('[loopback] connections inside this computer work');
   } else if (state === 'stalls') {
     console.warn(
-      '[loopback] Windows loses messages on 127.0.0.1, so coding tools can hang when they call FreeLLMAPI. ' +
+      '[loopback] Windows loses messages on 127.0.0.1, so coding tools can hang when they call FelixisAPI. ' +
         'Fix: docs/en/troubleshooting/01-common-issues.md, "Windows: localhost connections stall"',
     );
   } else {

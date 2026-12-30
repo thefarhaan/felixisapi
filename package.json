@@ -1,6 +1,9 @@
 {
-  "name": "@freellmapi/monorepo",
+  "name": "@felixisapi/monorepo",
   "private": true,
+  "author": "Farhaan (http://github.com/thefarhaan/)",
+  "license": "SEE LICENSE IN LICENSE",
+  "homepage": "http://github.com/thefarhaan/",
   "workspaces": [
     "shared",
     "server",

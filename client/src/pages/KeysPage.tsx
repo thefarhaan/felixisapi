@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { SegmentedControl } from '@/components/ui/segmented-control'
 import { PageHeader } from '@/components/page-header'
 import type { ApiKey, Platform } from '../../../shared/types'
-import { Plus, Download } from 'lucide-react'
+import { Plus, Download, Upload } from 'lucide-react'
 import { useI18n } from '@/i18n'
 import { LISTED_PLATFORMS, type HealthData } from '@/components/keys/shared'
 import { QuotaSignalsSection } from '@/components/keys/quota-signals-section'
@@ -15,6 +15,7 @@ import { UnifiedKeySection } from '@/components/keys/unified-key-section'
 import { ClientProfilesSection } from '@/components/keys/client-profiles-section'
 import { ProxySettingsSection } from '@/components/keys/proxy-settings-section'
 import { BackupsSection } from '@/components/keys/backups-section'
+import { CacheQuotaSection } from '@/components/keys/cache-quota-section'
 import { AnthropicSection } from '@/components/keys/anthropic-section'
 import { ProviderList } from '@/components/keys/provider-list'
 import { ProviderChecklistSection } from '@/components/keys/provider-checklist-section'
@@ -51,9 +52,17 @@ export default function KeysPage() {
     if (searchParams.has('add')) setSearchParams(prev => { prev.delete('add'); return prev }, { replace: true })
   }, [searchParams, setSearchParams])
   const [exportOpen, setExportOpen] = useState(false)
+  const [addPane, setAddPane] = useState<'provider' | 'import' | 'custom'>('provider')
 
   const openAddKey = (platform: Platform | '' = '') => {
     setAddPlatform(platform)
+    setAddPane('provider')
+    setAddOpen(true)
+  }
+
+  const openImportKeys = () => {
+    setAddPlatform('')
+    setAddPane('import')
     setAddOpen(true)
   }
 
@@ -91,6 +100,12 @@ export default function KeysPage() {
                 {checkAll.isPending ? t('keys.checking') : t('keys.checkAll')}
               </Button>
             )}
+            {tab === 'providers' && (
+              <Button variant="outline" size="sm" onClick={openImportKeys}>
+                <Upload className="size-3.5" />
+                {t('keys.import')}
+              </Button>
+            )}
             {keys.length > 0 && (
               <Button variant="outline" size="sm" onClick={() => setExportOpen(true)}>
                 <Download className="size-3.5" />
@@ -120,6 +135,7 @@ export default function KeysPage() {
             <UnifiedKeySection />
             <ClientProfilesSection />
             <ProxySettingsSection />
+            <CacheQuotaSection />
             <BackupsSection />
           </>
         )}
@@ -143,7 +159,7 @@ export default function KeysPage() {
         )}
       </div>
 
-      <AddKeyDialog open={addOpen} onOpenChange={setAddOpen} initialPlatform={addPlatform || undefined} />
+      <AddKeyDialog open={addOpen} onOpenChange={setAddOpen} initialPlatform={addPlatform || undefined} initialPane={addPane} />
       {/* Mounted only while open so the export flow always starts at step one
           and never retains a previously typed password. */}
       {exportOpen && <ExportKeysDialog open={exportOpen} onOpenChange={setExportOpen} />}

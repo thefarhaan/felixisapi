@@ -16,13 +16,14 @@ type Pane = 'provider' | 'import' | 'custom'
 // keeps its own mutation and asks the dialog to close on success.
 // `initialPlatform` preselects a provider in the "Provider key" pane, for
 // entry points like the checklist chips that already name the provider.
-export function AddKeyDialog({ open, onOpenChange, initialPlatform }: {
+export function AddKeyDialog({ open, onOpenChange, initialPlatform, initialPane }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   initialPlatform?: Platform
+  initialPane?: Pane
 }) {
   const { t } = useI18n()
-  const [pane, setPane] = useState<Pane>('provider')
+  const [pane, setPane] = useState<Pane>(initialPane ?? 'provider')
   const close = () => onOpenChange(false)
 
   // #657: the scope picker for a key the provider pane just added. It lives
@@ -42,7 +43,10 @@ export function AddKeyDialog({ open, onOpenChange, initialPlatform }: {
   const [prevOpen, setPrevOpen] = useState(open)
   if (open !== prevOpen) {
     setPrevOpen(open)
-    if (open && initialPlatform) setPane('provider')
+    if (open) {
+      if (initialPlatform) setPane('provider')
+      else if (initialPane) setPane(initialPane)
+    }
   }
 
   return (

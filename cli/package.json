@@ -1,20 +1,22 @@
 {
-  "name": "freellmapi",
-  "mcpName": "io.github.tashfeenahmed/freellmapi",
+  "name": "felixisapi",
+  "mcpName": "io.github.thefarhaan/felixisapi",
   "version": "0.10.0",
-  "description": "Set up coding agents to use a FreeLLMAPI gateway",
-  "license": "MIT",
+  "description": "Set up coding agents to use a FelixisAPI gateway",
+  "author": "Farhaan (http://github.com/thefarhaan/)",
+  "license": "SEE LICENSE IN LICENSE",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/tashfeenahmed/freellmapi.git",
+    "url": "git+https://github.com/thefarhaan/felixisapi.git",
     "directory": "cli"
   },
-  "homepage": "https://github.com/tashfeenahmed/freellmapi/tree/main/cli#readme",
+  "homepage": "http://github.com/thefarhaan/",
   "bugs": {
-    "url": "https://github.com/tashfeenahmed/freellmapi/issues"
+    "url": "http://github.com/thefarhaan/"
   },
   "keywords": [
-    "freellmapi",
+    "felixisapi",
+    "felixisapi",
     "llm",
     "openai-compatible",
     "claude-code",
@@ -26,7 +28,7 @@
   ],
   "type": "module",
   "bin": {
-    "freellmapi": "dist/index.js"
+    "felixisapi": "dist/index.js"
   },
   "exports": {
     ".": "./dist/index.js",

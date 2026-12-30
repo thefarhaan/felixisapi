@@ -191,9 +191,19 @@ function AuthForm({
 
   return (
     <Centered>
-      <div className="mb-6 flex items-center gap-2">
-        <span className="inline-block size-2 rounded-full bg-foreground" />
-        <span className="font-semibold tracking-tight text-sm">FreeLLMAPI</span>
+      <div className="mb-6 flex items-center gap-2.5">
+        <img
+          src={`${import.meta.env.BASE_URL}felixisapi-logo.svg`}
+          alt="FelixisAPI"
+          className="size-8 shrink-0"
+        />
+        <span className="font-extrabold tracking-tight text-sm uppercase text-foreground">
+          Felixis<span className="text-[#1d4ed8] dark:text-[#60a5fa]">API</span>
+        </span>
+        <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#0f172a] bg-[#bef264] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#0f172a] shadow-[1px_1px_0px_#0f172a]">
+          <span className="size-1.5 rounded-full bg-[#15803d]" />
+          LIVE
+        </span>
       </div>
       <div className="rounded-3xl border bg-card p-6">
         <h1 className="text-lg font-semibold tracking-tight">{isSetup ? t('auth.createYourAccount') : t('auth.signIn')}</h1>
@@ -367,9 +377,19 @@ function ForgotPasswordForm({ onBack, onAuthed }: { onBack: () => void; onAuthed
 
   return (
     <Centered>
-      <div className="mb-6 flex items-center gap-2">
-        <span className="inline-block size-2 rounded-full bg-foreground" />
-        <span className="font-semibold tracking-tight text-sm">FreeLLMAPI</span>
+      <div className="mb-6 flex items-center gap-2.5">
+        <img
+          src={`${import.meta.env.BASE_URL}felixisapi-logo.svg`}
+          alt="FelixisAPI"
+          className="size-8 shrink-0"
+        />
+        <span className="font-extrabold tracking-tight text-sm uppercase text-foreground">
+          Felixis<span className="text-[#1d4ed8] dark:text-[#60a5fa]">API</span>
+        </span>
+        <span className="inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#0f172a] bg-[#bef264] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#0f172a] shadow-[1px_1px_0px_#0f172a]">
+          <span className="size-1.5 rounded-full bg-[#15803d]" />
+          LIVE
+        </span>
       </div>
       <div className="rounded-3xl border bg-card p-6">
         <h1 className="text-base font-medium">{t('auth.forgotPassword')}</h1>

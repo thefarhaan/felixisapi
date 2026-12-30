@@ -1,4 +1,4 @@
-import type { ChatMessage } from '@freellmapi/shared/types.js';
+import type { ChatMessage } from '@felixisapi/shared/types.js';
 import { contentToString } from '../lib/content.js';
 import type { QuotaObservationContext } from '../services/provider-quota.js';
 import type { CompletionOptions, ProviderFetchOptions } from './base.js';

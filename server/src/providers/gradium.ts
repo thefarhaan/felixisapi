@@ -1,4 +1,4 @@
-import type { ChatCompletionChunk, ChatCompletionResponse } from '@freellmapi/shared/types.js';
+import type { ChatCompletionChunk, ChatCompletionResponse } from '@felixisapi/shared/types.js';
 import { proxyFetch } from '../lib/proxy.js';
 import { BaseProvider, parseRetryAfterMs } from './base.js';
 

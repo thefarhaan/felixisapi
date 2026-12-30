@@ -298,7 +298,7 @@ export function createApp(config?: Config) {
   // The /v1 proxy keeps its own unified-API-key auth and is NOT gated here.
   app.use('/api/auth', authRouter);
 
-  // Linking an agent on this computer (the setup MCP, `npx freellmapi mcp`).
+  // Linking an agent on this computer (the setup MCP, `npx felixisapi mcp`).
   // Start and poll run without a session but only for same-machine callers;
   // viewing and approving a request need a signed-in dashboard.
   app.use('/api/agent-link', agentLinkRouter);

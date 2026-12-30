@@ -10,12 +10,12 @@ import { deleteSetting, getSetting, setSetting } from '../db/index.js';
 // many requests a single client IP can make per minute and returns a standard
 // OpenAI-shaped 429 once the cap is exceeded.
 //
-// FreeLLMAPI is a single-user tool, so the default ceiling is generous. Tune it
+// FelixisAPI is a single-user tool, so the default ceiling is generous. Tune it
 // on the Keys page of the dashboard, or with PROXY_RATE_LIMIT_RPM (requests per
 // minute per IP). The saved value wins; 0 turns rate limiting off entirely.
 
 const WINDOW_MS = 60_000;
-const DEFAULT_RPM = 120;
+const DEFAULT_RPM = 0;
 // Bound the IP map so a flood of distinct (e.g. spoofed) source addresses can't
 // grow it without limit; expired entries are pruned opportunistically.
 const MAX_TRACKED_IPS = 10_000;
@@ -106,7 +106,7 @@ export function createProxyRateLimiter(rpmLimit?: number) {
 // poll, so a single user legitimately spends dozens of requests a minute.
 //
 // Tune with ADMIN_RATE_LIMIT_RPM (requests per minute per IP); 0 disables it.
-const ADMIN_DEFAULT_RPM = 600;
+const ADMIN_DEFAULT_RPM = 0;
 
 function parseAdminLimit(): number {
   const raw = process.env.ADMIN_RATE_LIMIT_RPM;

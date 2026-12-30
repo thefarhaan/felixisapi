@@ -4,7 +4,7 @@ import { z } from 'zod';
 import type {
   ChatMessage,
   ChatToolDefinition,
-} from '@freellmapi/shared/types.js';
+} from '@felixisapi/shared/types.js';
 import { isLoopbackRequest } from '../lib/loopback.js';
 import { hasPrivateHostHeader } from '../lib/local-request.js';
 import { getSetting, getUnifiedApiKey } from '../db/index.js';
@@ -86,7 +86,7 @@ function ollamaModel(model: ReturnType<typeof buildModelListing>['models'][numbe
     digest: '',
     details: {
       parent_model: '',
-      format: 'freellmapi',
+      format: 'felixisapi',
       family: model.ownedBy,
       families: [model.ownedBy],
       parameter_size: 'remote',
@@ -117,9 +117,9 @@ ollamaRouter.get('/api/tags', (req, res) => {
     digest: '',
     details: {
       parent_model: '',
-      format: 'freellmapi',
-      family: 'freellmapi',
-      families: ['freellmapi'],
+      format: 'felixisapi',
+      family: 'felixisapi',
+      families: ['felixisapi'],
       parameter_size: 'remote',
       quantization_level: 'remote',
     },
@@ -163,14 +163,14 @@ ollamaRouter.post('/api/show', (req, res) => {
       template: '{{ .Prompt }}',
       details: {
         parent_model: '',
-        format: 'freellmapi',
-        family: 'freellmapi',
-        families: ['freellmapi'],
+        format: 'felixisapi',
+        family: 'felixisapi',
+        families: ['felixisapi'],
         parameter_size: 'remote',
         quantization_level: 'remote',
       },
       model_info: {
-        'general.architecture': 'freellmapi',
+        'general.architecture': 'felixisapi',
         'general.context_length': autoContextWindow ?? 128000,
       },
       capabilities: ['completion', 'tools'],

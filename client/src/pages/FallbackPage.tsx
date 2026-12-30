@@ -90,7 +90,7 @@ const RENDER_CHUNK = 50
 // alone. Collapse state is remembered per browser, the same way the chain
 // manager and the penalty inspector below remember theirs; a fresh install
 // (no stored value) starts collapsed.
-const OPTIONS_COLLAPSED_KEY = 'freellmapi.routingMoreOptions.collapsed'
+const OPTIONS_COLLAPSED_KEY = 'felixisapi.routingMoreOptions.collapsed'
 
 function readOptionsCollapsed(): boolean {
   try {
@@ -266,7 +266,7 @@ export default function FallbackPage() {
     if (!routing) return
     strategyMutation.mutate({ strategy: routing.strategy, ...option })
   }
-  const keySelection: KeySelectionStrategy = routing?.keySelectionStrategy ?? 'auto'
+  const keySelection: KeySelectionStrategy = routing?.keySelectionStrategy ?? 'round-robin'
   const isManual = strategy === 'priority'
 
   // Merge fallback metadata with live scores, keyed by model. Memoized (#1047):

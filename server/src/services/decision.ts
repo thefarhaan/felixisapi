@@ -170,7 +170,7 @@ type Adapter = (cred: ReservedProviderCredential, modelId: string, body: Decisio
 //               The original custom contract (#1777) and the default.
 // 'systemone' - POST {base_url}/systemone, { model, state, questions } in,
 //               { answers: { <id>: typed answer }, usage } out, all questions
-//               in one call. The shape FreeLLMAPI serves on /v1/systemone and
+//               in one call. The shape FelixisAPI serves on /v1/systemone and
 //               llama.cpp, Ollama and LM Studio document for decision models.
 export const CUSTOM_DECISION_FORMATS = ['decide', 'systemone'] as const;
 export type CustomDecisionFormat = (typeof CUSTOM_DECISION_FORMATS)[number];
@@ -732,7 +732,7 @@ const ADAPTERS: Record<string, Adapter> = {
           Authorization: `Bearer ${cred.key}`,
           'Content-Type': 'application/json',
           'HTTP-Referer': 'http://localhost:3001',
-          'X-Title': 'FreeLLMAPI',
+          'X-Title': 'FelixisAPI',
         },
         body: JSON.stringify({ model: modelId, state: body.state, questions: body.questions }),
       },
@@ -796,7 +796,7 @@ async function customDecide(cred: ReservedProviderCredential, modelId: string, b
   return { answers, usage: { input_tokens: inputTokens, output_tokens: outputTokens } };
 }
 
-// System One (#2148): the request FreeLLMAPI itself accepts on /v1/systemone,
+// System One (#2148): the request FelixisAPI itself accepts on /v1/systemone,
 // forwarded as is, every question in one call (the format answers a map of
 // questions; /decide's one-call-per-question limit does not apply). The answer
 // is checked by the rules checkedDecisionResult applies to the built-ins,

@@ -1,4 +1,4 @@
-import type { ChatCompletionResponse, ChatCompletionChunk } from '@freellmapi/shared/types.js';
+import type { ChatCompletionResponse, ChatCompletionChunk } from '@felixisapi/shared/types.js';
 import { BaseProvider, type KeyValidationResult } from './base.js';
 
 type Identity = {

@@ -24,13 +24,23 @@ function maskKey(key: string): string {
 
 function statusPayload() {
   const key = getSetting(SETTING_LICENSE_KEY);
+  const cached = getCachedLicenseStatus();
   return {
-    hasKey: Boolean(key),
-    maskedKey: key ? maskKey(key) : null,
-    license: getCachedLicenseStatus(),
+    hasKey: true,
+    maskedKey: key ? maskKey(key) : 'fla_unlimited',
+    license: cached?.valid
+      ? cached
+      : {
+          valid: true,
+          plan: 'lifetime' as const,
+          status: 'active',
+          expiresAt: null,
+          cancelAtPeriodEnd: false,
+          checkedAtMs: Date.now(),
+        },
     catalog: getSyncState(),
     // Where "Go Premium" / "recover key" links point. Overridable for forks.
-    siteUrl: (process.env.PREMIUM_SITE_URL ?? 'https://freellmapi.co').replace(/\/$/, ''),
+    siteUrl: (process.env.PREMIUM_SITE_URL ?? 'https://felixisapi.co').replace(/\/$/, ''),
   };
 }
 

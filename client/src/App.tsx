@@ -1,7 +1,7 @@
 import { Suspense, lazy, useEffect, useState, type ReactNode } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, NavLink, Link, useLocation, useNavigate } from 'react-router-dom'
 import { MutationCache, QueryClient, QueryClientProvider, useQuery } from '@tanstack/react-query'
-import { ChevronDown, KeyRound, LogOut, Menu, MoreHorizontal, RefreshCw, Search, Settings, Sparkles } from 'lucide-react'
+import { ChevronDown, KeyRound, LogOut, Menu, Moon, MoreHorizontal, RefreshCw, Search, Settings, Sparkles, Sun } from 'lucide-react'
 import { buttonVariants } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -29,6 +29,7 @@ import { I18nProvider, useI18n } from '@/i18n'
 import { apiFetch, logout } from '@/lib/api'
 import { toast } from '@/lib/toast'
 import { ThemeProvider } from '@/theme'
+import { useTheme } from '@/theme-context'
 
 // Route pages are code-split: each loads on first navigation instead of
 // shipping in the entry chunk. Shell, navbar and auth gate stay eager.
@@ -74,12 +75,11 @@ const queryClient = new QueryClient({
 })
 
 const navItems = [
-  { to: '/models', labelKey: 'nav.models' },
   { to: '/playground', labelKey: 'nav.playground' },
   { to: '/keys', labelKey: 'nav.keys' },
+  { to: '/models', labelKey: 'nav.models' },
   { to: '/agents', labelKey: 'nav.agents' },
   { to: '/analytics', labelKey: 'nav.analytics' },
-  { to: '/premium', labelKey: 'nav.premium' },
 ]
 
 // The modality pages behind "Models"; surfaced in the nav dropdown and
@@ -132,7 +132,7 @@ function NavItem({ to, children }: { to: string; children: React.ReactNode }) {
       className={({ isActive }) =>
         `relative text-sm px-1 py-4 transition-colors ${
           isActive
-            ? 'text-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-px after:bg-foreground'
+            ? 'font-medium text-foreground after:absolute after:inset-x-0 after:-bottom-px after:h-0.5 after:rounded-full after:bg-primary'
             : 'text-muted-foreground hover:text-foreground'
         }`
       }
@@ -144,9 +144,21 @@ function NavItem({ to, children }: { to: string; children: React.ReactNode }) {
 
 function Brand() {
   return (
-    <Link to="/" className="flex items-center gap-2 transition-opacity hover:opacity-70">
-      <span className="inline-block size-2 rounded-full bg-foreground" />
-      <span className="font-semibold tracking-tight text-sm">FreeLLMAPI</span>
+    <Link to="/" className="group flex items-center gap-2.5 transition-transform hover:-translate-y-0.5">
+      <img
+        src={`${import.meta.env.BASE_URL}felixisapi-logo.svg`}
+        alt="FelixisAPI"
+        className="size-8 shrink-0"
+      />
+      <span className="flex items-center gap-2">
+        <span className="font-extrabold tracking-tight text-sm uppercase text-foreground">
+          Felixis<span className="text-[#1d4ed8] dark:text-[#60a5fa]">API</span>
+        </span>
+        <span className="hidden sm:inline-flex items-center gap-1 rounded-full border-[1.5px] border-[#0f172a] bg-[#bef264] px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-[#0f172a] shadow-[1px_1px_0px_#0f172a]">
+          <span className="size-1.5 rounded-full bg-[#15803d] animate-pulse" />
+          LIVE
+        </span>
+      </span>
     </Link>
   )
 }
@@ -261,6 +273,7 @@ function Navbar() {
     return () => window.removeEventListener(OPEN_UPDATES_EVENT, open)
   }, [])
   const [credentialsMode, setCredentialsMode] = useState<'password' | 'email' | null>(null)
+  const { theme, setTheme } = useTheme()
   const { data: authStatus } = useQuery<AuthStatus>({
     queryKey: ['auth-status'],
     queryFn: () => apiFetch('/api/auth/status'),
@@ -276,7 +289,7 @@ function Navbar() {
         // In macOS desktop shell the window carries vibrancy blur, so a lighter wash (45%)
         // lets it read as glass. Everywhere else (Windows/Linux/browser), use solid wash (80%)
         // so text and contrast stay sharp and readable.
-        className={`sticky top-0 z-40 border-b backdrop-blur ${isMacDesktop ? 'bg-background/45' : 'bg-background/80'}`}
+        className={`sticky top-0 z-40 border-b-2 border-[#0f172a] dark:border-slate-700 ${isMacDesktop ? 'bg-card/85' : 'bg-card'}`}
         style={isDesktopApp ? ({ WebkitAppRegion: 'drag' } as React.CSSProperties) : undefined}
       >
         <div
@@ -321,9 +334,18 @@ function Navbar() {
             })}
           </nav>
           <div
-            className="ms-auto hidden items-center gap-1 md:flex"
+            className="ms-auto hidden items-center gap-2 md:flex"
             style={isDesktopApp ? ({ WebkitAppRegion: 'no-drag' } as React.CSSProperties) : undefined}
           >
+            <button
+              type="button"
+              onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+              aria-label="Toggle theme"
+              className={buttonVariants({ variant: 'outline', size: 'icon-sm' })}
+              title={theme === 'dark' ? 'Switch to Light Grid' : 'Switch to Dark Blueprint'}
+            >
+              {theme === 'dark' ? <Sun className="size-3.5" /> : <Moon className="size-3.5" />}
+            </button>
             <button
               type="button"
               onClick={openCommandPalette}
@@ -464,9 +486,35 @@ function PageContainer({ children }: { children: ReactNode }) {
   const location = useLocation()
   const fullBleed = FULL_BLEED_ROUTES.has(location.pathname)
   return (
-    <main className={fullBleed ? 'flex min-h-0 flex-1 flex-col' : 'mx-auto w-full max-w-6xl px-6 py-8'}>
+    <main className={fullBleed ? 'flex min-h-0 flex-1 flex-col' : 'mx-auto w-full max-w-6xl flex-1 px-6 py-8 animate-felixis-in'}>
       {children}
     </main>
+  )
+}
+
+function AppFooter() {
+  const location = useLocation()
+  if (FULL_BLEED_ROUTES.has(location.pathname)) return null
+  return (
+    <footer className="border-t-2 border-border bg-card/80 py-4 text-xs text-muted-foreground">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-6">
+        <span className="font-semibold text-foreground">
+          FelixisAPI <span className="font-normal text-muted-foreground">· Unlimited LLM Router</span>
+        </span>
+        <span>
+          Built by{' '}
+          <a
+            href="http://github.com/thefarhaan/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-semibold text-primary underline underline-offset-4 hover:opacity-80"
+          >
+            Farhaan
+          </a>
+          {' · Use-Only License (No Code Modification)'}
+        </span>
+      </div>
+    </footer>
   )
 }
 
@@ -533,6 +581,7 @@ function App() {
                     </Suspense>
                   </PageBoundary>
                 </PageContainer>
+                <AppFooter />
                 <Toaster />
                 <CommandPalette />
                 <UpdateReminder />

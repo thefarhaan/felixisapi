@@ -335,7 +335,7 @@ authRouter.post('/setup', (req: Request, res: Response) => {
     res.status(403).json({
       error: {
         message: 'Enter the setup code from the server logs to create the first account. ' +
-          'With Docker, run: docker compose logs freellmapi',
+          'With Docker, run: docker compose logs felixisapi',
         type: 'setup_code_required',
       },
     });
