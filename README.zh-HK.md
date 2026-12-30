@@ -21,7 +21,6 @@
 
 <p align="center">
   <a href="https://github.com/thefarhaan/felixisapi/releases/latest"><img src="repo-assets/badges/macos.svg" height="48" alt="Download for macOS"></a>
-  <a href="https://apps.microsoft.com/detail/9PBN6G8K2B7F"><img src="repo-assets/badges/microsoft-store.svg" height="48" alt="Get it from Microsoft Store"></a>
   <a href="https://github.com/thefarhaan/felixisapi/releases/latest"><img src="repo-assets/badges/windows.svg" height="48" alt="Download for Windows"></a>
   <a href="docs/en/install/01-install.md#docker-compose"><img src="repo-assets/badges/docker.svg" height="48" alt="Self-host with Docker"></a>
 </p>
@@ -178,7 +177,6 @@ curl -fsSL https://felixisapi.co/install.sh | bash
 
 首次打開要建立儀表板帳戶。預設安裝只喺本機（`127.0.0.1`）公開埠口，所以本機嘅瀏覽器唔使輸入代碼就可以建立帳戶。如果埠口對區域網絡開放（`HOST_BIND=0.0.0.0`）、直接用 `docker run`，或者前面有反向代理，表單就會要求輸入一次性設定代碼。伺服器啟動時會將佢印喺日誌入面：用 `docker compose logs felixisapi` 睇。較早安裝嘅版本會沿用舊嘅 `docker-compose.yml`，喺更新呢個檔案之前，仍然會要求輸入代碼。
 
-喺 Windows 上，最簡單嘅方法係用 **[Microsoft Store](https://apps.microsoft.com/detail/9PBN6G8K2B7F)** 嘅桌面應用程式：佢有簽名（所以 Smart App Control 會放行）而且會自動更新。[Releases](https://github.com/thefarhaan/felixisapi/releases/latest) 入面嘅 `.exe` 安裝程式係同一個應用程式，只係冇簽名（見下文）。Android 方面，請參考實驗性嘅 [Termux 指南](docs/en/install/02-android-termux.md)。
 
 其餘內容 —— Docker Compose、本地開發、宣告式啟動設定、生產環境建置、區域網絡存取同備份 —— 全部喺 **[docs/en/install/01-install.md](docs/en/install/01-install.md)**。
 
@@ -188,7 +186,6 @@ curl -fsSL https://felixisapi.co/install.sh | bash
 
 ![FelixisAPI 桌面應用程式](repo-assets/desktop.png)
 
-**[由 Releases 下載](https://github.com/thefarhaan/felixisapi/releases/latest)** —— 每個版本都附有 macOS 嘅 `.dmg` 同 Windows 嘅 `.exe` 安裝程式。喺 Windows 上，建議用 **[Microsoft Store](https://apps.microsoft.com/detail/9PBN6G8K2B7F)** 版本：佢有簽名，所以 Smart App Control 唔會擋，而且 Store 會幫你更新。唔使註冊帳戶，亦唔使設定密碼：你唯一需要嘅憑證，就係系統匣彈出視窗入面嘅統一 API 密鑰。由原始碼建置嘅步驟同資料存放位置：[docs/en/install/01-install.md#desktop-app](docs/en/install/01-install.md#desktop-app)。
 
 **唔經 Store 嘅 Windows：** 如果 Store 裝唔到（例如顯示「Something went wrong」），請打開[最新版本](https://github.com/thefarhaan/felixisapi/releases/latest)，下載 `FelixisAPI-Setup-<version>.exe`（安裝程式，會自動更新）或者 `FelixisAPI-<version>-win.zip`（免安裝版：解壓後執行 `FelixisAPI.exe`）。兩者都冇簽名，所以 Windows SmartScreen 或 Defender 可能會警告你。執行或還原之前，請先核對檔案嘅 SHA-256 雜湊值：見 [Windows 安全警告同下載驗證](docs/en/install/04-windows-warnings.md)。Smart App Control 冇逐個應用程式例外嘅設定：如果佢擋住，請改用 Store 版本或者 [Docker](docs/en/install/01-install.md#docker-compose)。
 
@@ -330,7 +327,7 @@ print("Routed via:", response.headers.get("x-routed-via"))
 
 ## 授權條款
 
-[MIT](./LICENSE)
+[FelixisAPI Use-Only License](./LICENSE) — Authored by [Farhaan](http://github.com/thefarhaan/)
 
 ---
 

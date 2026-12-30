@@ -21,7 +21,6 @@
 
 <p align="center">
   <a href="https://github.com/thefarhaan/felixisapi/releases/latest"><img src="repo-assets/badges/macos.svg" height="48" alt="Download for macOS"></a>
-  <a href="https://apps.microsoft.com/detail/9PBN6G8K2B7F"><img src="repo-assets/badges/microsoft-store.svg" height="48" alt="Get it from Microsoft Store"></a>
   <a href="https://github.com/thefarhaan/felixisapi/releases/latest"><img src="repo-assets/badges/windows.svg" height="48" alt="Download for Windows"></a>
   <a href="docs/en/install/01-install.md#docker-compose"><img src="repo-assets/badges/docker.svg" height="48" alt="Self-host with Docker"></a>
 </p>
@@ -201,7 +200,6 @@ curl -fsSL https://felixisapi.co/install.sh | bash
 
 افتح http://localhost:3001، وأضف مفاتيح مزوّديك في صفحة **Keys**، ورتّب **Fallback Chain** كما يعجبك، وخذ مفتاح API الموحّد من ترويسة صفحة **Keys**. هذا المفتاح الموحّد هو ما توجّه إليه حزمة OpenAI.
 
-على Windows، أسهل طريق هو تطبيق سطح المكتب من **[Microsoft Store](https://apps.microsoft.com/detail/9PBN6G8K2B7F)**: موقّع (لذا يسمح Smart App Control بتشغيله) ويحدّث نفسه. مثبّت `.exe` في [Releases](https://github.com/thefarhaan/felixisapi/releases/latest) هو نفس التطبيق غير موقّع (بالأسفل). على Android، راجع [دليل Termux التجريبي](docs/en/install/02-android-termux.md).
 
 كل ما عدا ذلك — Docker Compose والتطوير المحلي وإعداد التشغيل التصريحي وبناء الإنتاج والوصول عبر الشبكة المحلية والنسخ الاحتياطية — في **[docs/en/install/01-install.md](docs/en/install/01-install.md)**.
 
@@ -215,7 +213,6 @@ curl -fsSL https://felixisapi.co/install.sh | bash
 
 <div dir="rtl">
 
-**[حمّل من Releases](https://github.com/thefarhaan/felixisapi/releases/latest)** — ملف `.dmg` لنظام macOS ومثبّت `.exe` لنظام Windows مرفقان بكل إصدار. على Windows، فضّل نسخة **[Microsoft Store](https://apps.microsoft.com/detail/9PBN6G8K2B7F)**: موقّعة، فلا يحجبها Smart App Control، والمتجر يبقيها محدّثة. لا حساب ولا كلمة مرور للإعداد: البيانات الاعتمادية الوحيدة التي تحتاجها هي مفتاح API الموحّد من النافذة المنبثقة في شريط المهام. خطوات البناء من المصدر وأين تسكن بياناتك: [docs/en/install/01-install.md#desktop-app](docs/en/install/01-install.md#desktop-app).
 
 لنظام macOS 12 Monterey أو أحدث، اختر **arm64 (Apple Silicon)** أو **x64 (Intel)**. كلا بناءَي Mac يتضمنان تنزيل ZIP أيضًا.
 
@@ -375,6 +372,6 @@ print("Routed via:", response.headers.get("x-routed-via"))
 
 ## الرخصة
 
-[MIT](./LICENSE)
+[FelixisAPI Use-Only License](./LICENSE) — Authored by [Farhaan](http://github.com/thefarhaan/)
 
 </div>

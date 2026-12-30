@@ -26,7 +26,6 @@ A disponibilidade dos modelos e seus limites dependem de cada provedor e das cha
 
 ### Aplicativo para Windows e macOS
 
-No Windows, instale pela [Microsoft Store](https://apps.microsoft.com/detail/9PBN6G8K2B7F). Também há instaladores para Windows e macOS na página de [lançamentos](https://github.com/thefarhaan/felixisapi/releases/latest). Os downloads para Windows fora da loja não são assinados; consulte as [instruções de verificação](docs/en/install/04-windows-warnings.md).
 
 ### Docker
 
