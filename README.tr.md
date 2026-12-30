@@ -22,8 +22,6 @@ Onlarca sağlayıcının ücretsiz kullanım kotalarını ve özel OpenAI uyumlu
   <a href="https://apps.microsoft.com/detail/9PBN6G8K2B7F"><img src="repo-assets/badges/microsoft-store-tr.svg" height="48" alt="Microsoft Store’dan edinin"></a>
   <a href="https://github.com/thefarhaan/felixisapi/releases/latest"><img src="repo-assets/badges/windows-tr.svg" height="48" alt="Windows için indirin"></a>
   <a href="docs/en/install/01-install.md#docker-compose"><img src="repo-assets/badges/docker-tr.svg" height="48" alt="Docker ile kendi ortamınızda çalıştırın"></a>
-  <a href="https://play.google.com/store/apps/details?id=co.felixisapi.app"><img src="repo-assets/badges/play-store-tr.svg" height="48" alt="Google Play’den edinin"></a>
-  <a href="https://apps.apple.com/app/id6804648934"><img src="repo-assets/badges/app-store-tr.svg" height="48" alt="App Store’dan indirin"></a>
 </p>
 
 ![FelixisAPI paneli — aylık token bütçesiyle Modeller sayfası](repo-assets/github-hero.png)
