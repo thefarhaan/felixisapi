@@ -111,7 +111,6 @@ jobs:
         if: runner.os == 'macOS'
         with:
           python-version: '3.11'
-
       # #948: v0.8.2–v0.8.4 shipped installers stamped 0.8.1 because
       # desktop/package.json was never bumped after v0.8.1. electron-builder
       # reads that field for the artifact filenames AND the latest*.yml updater
