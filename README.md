@@ -14,7 +14,7 @@ Aggregate free tiers from dozens of providers, plus custom OpenAI-compatible cha
 [![Docker image](https://img.shields.io/badge/ghcr.io-felixisapi-2496ED?style=for-the-badge&logo=docker&logoColor=white)](https://github.com/thefarhaan/felixisapi/pkgs/container/felixisapi)
 [![Author: Farhaan](https://img.shields.io/badge/Author-Farhaan-0f172a?style=for-the-badge)](http://github.com/thefarhaan/)
 
-**[github.com/thefarhaan](http://github.com/thefarhaan/)** · Built by **Farhaan** · Unlimited Local LLM Router & Gateway
+**[felixisapi.vercel.app](https://felixisapi.vercel.app/)** · Built by **[Farhaan](http://github.com/thefarhaan/)** · Unlimited Local LLM Router & Gateway
 
 **English** · [简体中文](README.zh-cn.md) · [العربية](README.ar.md) · [Português (Brasil)](README.pt-BR.md) · [Русский](README.ru.md) · [日本語](README.ja.md) · [Tiếng Việt](README.vi.md) · [Türkçe](README.tr.md) · [廣東話](README.zh-HK.md) · [한국어](README.ko.md) · [O'zbekcha](README.uz.md) · [Беларуская](README.be.md)
 
