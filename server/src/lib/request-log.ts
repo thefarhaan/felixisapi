@@ -136,6 +136,9 @@ export function logRequest(
       const hour = hourKey(createdAt?.created_at ?? new Date().toISOString().slice(0, 19).replace('T', ' '));
       const isSuccess = status === 'success' ? 1 : 0;
       const isError = status === 'error' ? 1 : 0;
+      // Never count failed attempts (402/403/404/429) toward token usage totals.
+      const countedInput = isSuccess ? inputTokens : 0;
+      const countedOutput = isSuccess ? outputTokens : 0;
 
       db.prepare(`
         INSERT INTO request_hourly (hour, total_requests, success_count, error_count, input_tokens, output_tokens)
@@ -146,11 +149,13 @@ export function logRequest(
           error_count    = error_count + ?,
           input_tokens   = input_tokens + ?,
           output_tokens  = output_tokens + ?
-      `).run(hour, isSuccess, isError, inputTokens, outputTokens, isSuccess, isError, inputTokens, outputTokens);
+      `).run(hour, isSuccess, isError, countedInput, countedOutput, isSuccess, isError, countedInput, countedOutput);
 
       incrementSetting(db, 'total_requests', 1);
-      incrementSetting(db, 'total_input_tokens', inputTokens);
-      incrementSetting(db, 'total_output_tokens', outputTokens);
+      if (isSuccess) {
+        incrementSetting(db, 'total_input_tokens', countedInput);
+        incrementSetting(db, 'total_output_tokens', countedOutput);
+      }
       if (createdAt?.created_at) {
         setSettingIfMissing(db, 'first_request_at', createdAt.created_at);
       }

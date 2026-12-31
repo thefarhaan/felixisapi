@@ -105,9 +105,9 @@ describe('inline tool-call dialect rescue', () => {
     });
 
     it('does NOT touch ordinary JSON answers that do not name a requested tool', () => {
-      const r = rescueInlineToolCalls('{"name": "Tashfeen", "age": 30}', TOOLS);
+      const r = rescueInlineToolCalls('{"name": "Farhaan", "age": 18}', TOOLS);
       expect(r.detected).toBe(false);
-      expect(r.cleanText).toBe('{"name": "Tashfeen", "age": 30}');
+      expect(r.cleanText).toBe('{"name": "Farhaan", "age": 18}');
     });
 
     it('does NOT touch plain prose', () => {

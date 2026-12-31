@@ -1651,18 +1651,70 @@ export function cleanupExpiredCooldowns(now = Date.now()): number {
 }
 
 export function setCooldown(
-  _platform: string,
-  _modelId: string,
-  _keyId: number,
-  _durationMs = 60_000,
-  _source: CooldownSource = 'heuristic',
+  platform: string,
+  modelId: string,
+  keyId: number,
+  durationMs = 60_000,
+  source: CooldownSource = 'heuristic',
 ) {
-  // Cooldowns disabled: never pause keys across requests.
-  return;
+  const key = `${platform}:${modelId}:${keyId}:cooldown`;
+  const now = Date.now();
+  const expiresAtMs = now + durationMs;
+  if (source === 'checkin') {
+    const written = withDb(db => db.transaction(() => {
+      const stored = db.prepare(`
+        SELECT 1 FROM rate_limit_cooldowns
+         WHERE platform = ? AND model_id = ? AND key_id = ?
+      `).get(platform, modelId, keyId);
+      if (!stored && (cooldowns.get(key) ?? 0) > now) return false;
+      const result = db.prepare(`
+        INSERT INTO rate_limit_cooldowns (platform, model_id, key_id, expires_at_ms, source, set_at_ms)
+        VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(platform, model_id, key_id) DO UPDATE SET
+          expires_at_ms = excluded.expires_at_ms,
+          source = excluded.source,
+          set_at_ms = excluded.set_at_ms
+        WHERE rate_limit_cooldowns.expires_at_ms <= excluded.set_at_ms
+           OR rate_limit_cooldowns.source IN ('heuristic', 'checkin')
+      `).run(platform, modelId, keyId, expiresAtMs, source, now);
+      return Number(result.changes ?? 0) > 0;
+    })());
+    if (written) cooldowns.set(key, expiresAtMs);
+    return;
+  }
+  const written = persistCooldown(platform, modelId, keyId, expiresAtMs, source, now);
+  if (written) {
+    cooldowns.set(key, expiresAtMs);
+    return;
+  }
+  if (written === undefined) {
+    const current = cooldowns.get(key) ?? 0;
+    if (current > now && (expiresAtMs <= current || source === 'heuristic')) return;
+    cooldowns.set(key, expiresAtMs);
+  }
 }
 
-export function isOnCooldown(_platform: string, _modelId: string, _keyId: number): boolean {
-  return false;
+export function isOnCooldown(platform: string, modelId: string, keyId: number): boolean {
+  const key = `${platform}:${modelId}:${keyId}:cooldown`;
+  const now = Date.now();
+  const persistedExpiry = persistedCooldownExpiry(platform, modelId, keyId);
+  if (persistedExpiry !== undefined && persistedExpiry !== null) {
+    if (now > persistedExpiry) {
+      cooldowns.delete(key);
+      clearPersistedCooldown(platform, modelId, keyId);
+      return false;
+    }
+    cooldowns.set(key, persistedExpiry);
+    return true;
+  }
+
+  const expiry = cooldowns.get(key);
+  if (!expiry) return false;
+  if (now > expiry) {
+    cooldowns.delete(key);
+    return false;
+  }
+  return true;
 }
 
 /** Why an active model/key is benched. Used only after the existing cooldown gate rejects a route. */
@@ -1728,10 +1780,37 @@ export interface ActiveCooldown {
  * it reads as healthy and enabled while the router silently skips it.
  */
 export function getActiveCooldownsForKeys(
-  _keyIds: number[],
-  _now = Date.now(),
+  keyIds: number[],
+  now = Date.now(),
 ): Map<number, ActiveCooldown[]> {
-  return new Map<number, ActiveCooldown[]>();
+  const grouped = new Map<number, ActiveCooldown[]>();
+  if (keyIds.length === 0) return grouped;
+
+  const unique = [...new Set(keyIds.filter(id => Number.isInteger(id)))];
+  if (unique.length === 0) return grouped;
+
+  const placeholders = unique.map(() => '?').join(', ');
+  const rows = withDb(db => db.prepare(`
+    SELECT platform, model_id, key_id, expires_at_ms, source
+      FROM rate_limit_cooldowns
+     WHERE expires_at_ms > ?
+       AND key_id IN (${placeholders})
+     ORDER BY expires_at_ms ASC
+  `).all(now, ...unique) as { platform: string; model_id: string; key_id: number; expires_at_ms: number; source: CooldownSource }[]) ?? [];
+
+  for (const row of rows) {
+    const list = grouped.get(row.key_id) ?? [];
+    list.push({
+      source: row.source,
+      platform: row.platform,
+      modelId: row.model_id,
+      keyId: row.key_id,
+      expiresAtMs: row.expires_at_ms,
+      remainingMs: Math.max(0, row.expires_at_ms - now),
+    });
+    grouped.set(row.key_id, list);
+  }
+  return grouped;
 }
 
 /**

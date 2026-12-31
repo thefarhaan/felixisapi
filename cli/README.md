@@ -149,4 +149,4 @@ Node.js >= 20.18. A running FelixisAPI gateway
 - [Clients & coding agents guide](https://github.com/thefarhaan/felixisapi/blob/main/docs/en/clients/01-agent-clients.md)
 - [Issue tracker](https://github.com/thefarhaan/felixisapi/issues)
 
-MIT © Tashfeen Ahmed
+MIT © Farhaan
