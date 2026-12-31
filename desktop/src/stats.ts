@@ -17,7 +17,8 @@ export function todayStats(): TodayStats {
       SELECT COUNT(*) AS requests,
              COALESCE(SUM(COALESCE(input_tokens, 0) + COALESCE(output_tokens, 0)), 0) AS tokens
       FROM requests
-      WHERE datetime(created_at, 'localtime') >= datetime('now', 'localtime', 'start of day')
+      WHERE status = 'success'
+        AND datetime(created_at, 'localtime') >= datetime('now', 'localtime', 'start of day')
     `).get() as { requests: number; tokens: number };
     const last = db.prepare(
       'SELECT model_id FROM requests ORDER BY id DESC LIMIT 1',

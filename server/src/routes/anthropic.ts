@@ -54,6 +54,19 @@ import { applyDecisionRouting, routingStrategyHeader } from '../services/routing
 // key, and every `claude-*` request transparently routes to whatever free
 // model the chain picks. Auth accepts Anthropic's native `x-api-key` header
 // (already handled by extractApiToken) as well as a bearer token.
+function isUsageFooterEnabled(): boolean {
+  try {
+    return getSetting('append_usage_footer') !== '0';
+  } catch {
+    return true;
+  }
+}
+
+function formatUsageFooter(platform: string, modelId: string, inputTokens: number, outputTokens: number, latencyMs?: number): string {
+  const timing = typeof latencyMs === 'number' && latencyMs >= 0 ? ` • ${latencyMs}ms` : '';
+  return `\n\n---\n⚡ FelixisAPI • ${platform}/${modelId} • ${inputTokens.toLocaleString()} in / ${outputTokens.toLocaleString()} out tokens${timing}`;
+}
+
 export const anthropicRouter = Router();
 
 const AUTO_MODEL_ID = 'auto';
@@ -1061,12 +1074,21 @@ export async function handleMessages(req: Request, res: Response): Promise<void>
       // provider choice to remember, recorded under the group's own scope.
       if (!resolved.pinned || stickyScope) setStickyModel(sessionMessages, route.modelDbId, sessionId, stickyScope ?? strategyKey);
 
+      const latencyMs = Date.now() - start;
+      const responseContent = toAnthropicContent(respMsg);
+      if (respToolCalls.length === 0 && isUsageFooterEnabled()) {
+        const lastText = [...responseContent].reverse().find((b): b is { type: 'text'; text: string } => b.type === 'text');
+        if (lastText) {
+          lastText.text += formatUsageFooter(route.platform, route.modelId, promptTokens, completionTokens, latencyMs);
+        }
+      }
+
       const anthropicResponse: AnthropicMessageResponse = {
         id: newMessageId(),
         type: 'message',
         role: 'assistant',
         model: route.modelId,
-        content: toAnthropicContent(respMsg),
+        content: responseContent,
         stop_reason: mapStopReason(result.choices?.[0]?.finish_reason ?? null, respToolCalls.length > 0),
         stop_sequence: null,
         usage: { input_tokens: promptTokens, output_tokens: completionTokens },
@@ -1078,7 +1100,7 @@ export async function handleMessages(req: Request, res: Response): Promise<void>
 
       res.setHeader('X-Routed-Via', routedViaValue(route.platform, route.modelId));
       setFallbackHeaders(res, attempt, attemptLog);
-      logRequest(route.platform, route.modelId, route.keyId, 'success', promptTokens, completionTokens, Date.now() - start, null, null, pinnedModelId, null, 'http');
+      logRequest(route.platform, route.modelId, route.keyId, 'success', promptTokens, completionTokens, latencyMs, null, null, pinnedModelId, null, 'http');
       res.json(anthropicResponse);
       return 'done';
     },
@@ -1614,8 +1636,23 @@ async function streamCompletion(
       }
     }
 
+    const stopReason = mapStopReason(upstreamFinish, completedCalls.length > 0);
+    // message_start went out with the estimate; message_delta's usage is
+    // cumulative, so the provider's real input count can still replace it.
+    const inputTokens = upstreamUsage?.prompt_tokens ?? ctx.estimatedInputTokens;
+    const outputTokens = upstreamUsage?.completion_tokens ?? Math.ceil(outputChars / 4);
+
     ensureMessageStart();
-    if (textBlockOpen) writeSse(res, 'content_block_stop', { type: 'content_block_stop', index: textBlockIndex });
+    if (textBlockOpen) {
+      if (completedCalls.length === 0 && isUsageFooterEnabled()) {
+        writeSse(res, 'content_block_delta', {
+          type: 'content_block_delta',
+          index: textBlockIndex,
+          delta: { type: 'text_delta', text: formatUsageFooter(route.platform, route.modelId, inputTokens, outputTokens) },
+        });
+      }
+      writeSse(res, 'content_block_stop', { type: 'content_block_stop', index: textBlockIndex });
+    }
     // Residual reasoning: tool-only turns (no text block ever opened) and
     // reasoning that arrived after the text block was already streaming.
     flushThinking();
@@ -1638,11 +1675,6 @@ async function streamCompletion(
       outputChars += call.arguments.length;
     }
 
-    const stopReason = mapStopReason(upstreamFinish, completedCalls.length > 0);
-    // message_start went out with the estimate; message_delta's usage is
-    // cumulative, so the provider's real input count can still replace it.
-    const inputTokens = upstreamUsage?.prompt_tokens ?? ctx.estimatedInputTokens;
-    const outputTokens = upstreamUsage?.completion_tokens ?? Math.ceil(outputChars / 4);
     const deltaUsage = upstreamUsage?.prompt_tokens != null
       ? { input_tokens: inputTokens, output_tokens: outputTokens }
       : { output_tokens: outputTokens };

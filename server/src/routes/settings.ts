@@ -849,3 +849,19 @@ settingsRouter.post('/proxy/test', async (req: Request, res: Response) => {
   });
   res.json(result);
 });
+
+const usageFooterSchema = z.object({ enabled: z.boolean() });
+
+settingsRouter.get('/usage-footer', (_req: Request, res: Response) => {
+  res.json({ enabled: getSetting('append_usage_footer') !== '0' });
+});
+
+settingsRouter.put('/usage-footer', (req: Request, res: Response) => {
+  const parsed = usageFooterSchema.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: { message: 'enabled (boolean) is required', type: 'invalid_request_error' } });
+    return;
+  }
+  setSetting('append_usage_footer', parsed.data.enabled ? '1' : '0');
+  res.json({ enabled: parsed.data.enabled });
+});

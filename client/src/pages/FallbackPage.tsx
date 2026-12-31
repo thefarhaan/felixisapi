@@ -461,13 +461,39 @@ export default function FallbackPage() {
     persistGroupOrder(arrayMove(orderedGroups, oldI, newI))
   }
 
+  const disableFailing = useMutation({
+    mutationFn: () => apiFetch<{ disabled: number }>('/api/models/disable-failing', { method: 'POST' }),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['models'] })
+      queryClient.invalidateQueries({ queryKey: ['fallback'] })
+      if (res.disabled > 0) {
+        toast.success(`Disabled ${res.disabled} failing (402/404) model${res.disabled === 1 ? '' : 's'}`)
+      } else {
+        toast.info('No failing (402/404) models found')
+      }
+    },
+  })
+
   return (
     <div>
       <PageHeader
         title={t('models.title')}
         description={t('strategies.description')}
         divider={false}
-        actions={<ModelsTabs />}
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={disableFailing.isPending}
+              onClick={() => disableFailing.mutate()}
+            >
+              {disableFailing.isPending ? 'Cleaning…' : 'Hide Dead (402/404)'}
+            </Button>
+            <ModelsTabs />
+          </div>
+        }
       />
 
       <div className="space-y-6">

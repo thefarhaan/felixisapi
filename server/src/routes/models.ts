@@ -654,3 +654,34 @@ modelsRouter.get('/', (_req: Request, res: Response) => {
 
   res.json(result);
 });
+
+/** Disable models whose most recent request failed with 402 (subscription) or 404 (not found). */
+modelsRouter.post('/disable-failing', (_req: Request, res: Response) => {
+  const db = getDb();
+  const rows = db.prepare(`
+    SELECT m.id, m.platform, m.model_id
+    FROM models m
+    WHERE m.enabled = 1
+      AND EXISTS (
+        SELECT 1 FROM requests r
+        WHERE r.platform = m.platform
+          AND r.model_id = m.model_id
+          AND r.id = (
+            SELECT MAX(r2.id) FROM requests r2
+            WHERE r2.platform = m.platform AND r2.model_id = m.model_id
+          )
+          AND r.status = 'error'
+          AND (r.error LIKE '%402%' OR r.error LIKE '%404%' OR r.error LIKE '%subscription%' OR r.error LIKE '%does not exist%' OR r.error LIKE '%no longer available%')
+      )
+  `).all() as { id: number; platform: string; model_id: string }[];
+
+  if (rows.length > 0) {
+    const stmt = db.prepare('UPDATE models SET enabled = 0 WHERE id = ?');
+    const tx = db.transaction(() => {
+      for (const row of rows) stmt.run(row.id);
+    });
+    tx();
+  }
+
+  res.json({ disabled: rows.length });
+});

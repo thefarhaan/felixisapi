@@ -54,6 +54,25 @@ export function CacheQuotaSection() {
     },
   })
 
+  const { data: footerSetting } = useQuery<{ enabled: boolean }>({
+    queryKey: ['usage-footer-setting'],
+    queryFn: () => apiFetch<{ enabled: boolean }>('/api/settings/usage-footer'),
+  })
+
+  const toggleFooter = useMutation({
+    mutationFn: (enabled: boolean) =>
+      apiFetch<{ enabled: boolean }>('/api/settings/usage-footer', {
+        method: 'PUT',
+        body: JSON.stringify({ enabled }),
+      }),
+    onSuccess: (res) => {
+      queryClient.invalidateQueries({ queryKey: ['usage-footer-setting'] })
+      toast.success(res.enabled ? 'Claude token usage footer enabled' : 'Claude token usage footer hidden')
+    },
+  })
+
+  const footerEnabled = footerSetting?.enabled ?? true
+
   const enabled = data?.enabled ?? true
   const hits = data?.hits ?? 0
   const totalLookups = hits + (data?.misses ?? 0)
@@ -113,6 +132,24 @@ export function CacheQuotaSection() {
           <div className="mt-0.5 text-sm font-medium tabular-nums">
             {data ? `${Math.round(data.ttlSeconds / 60)}m · ${data.maxEntries}` : '—'}
           </div>
+        </div>
+      </div>
+
+      <div className="mt-4 flex items-center justify-between gap-4 border-t pt-3.5">
+        <div>
+          <div className="text-xs font-medium">Claude Token Usage Footer</div>
+          <div className="text-[11px] text-muted-foreground">
+            Appends routed model, input/output tokens, and latency at the end of Claude replies.
+          </div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <span className="text-xs text-muted-foreground">{footerEnabled ? 'On' : 'Off'}</span>
+          <Switch
+            checked={footerEnabled}
+            disabled={toggleFooter.isPending}
+            onCheckedChange={(checked) => toggleFooter.mutate(checked)}
+            aria-label="Toggle Claude token usage footer"
+          />
         </div>
       </div>
     </section>

@@ -256,8 +256,8 @@ export function claudeFamilyDiscoveryEntries(): { id: string; displayName: strin
     return {
       id,
       displayName: !target || target === 'auto'
-        ? `${label} slot (auto-routed to a free model)`
-        : `${label} slot (routed to ${target})`,
+        ? `FelixisAPI • ${label} (Auto-Routed)`
+        : `FelixisAPI • ${label} (${target})`,
     };
   });
 }
