@@ -125,6 +125,6 @@ jobs:
           shopt -s nullglob
           pkgs=(store-package/*.msix)
           if [ "${#pkgs[@]}" -ne 1 ]; then echo "::error::expected exactly one .msix, found ${#pkgs[@]}"; exit 1; fi
-          args=(publish "${pkgs[0]}" --appId 9PBN6G8K2B7F --uploadTimeout 1800 --output-stream stdout)
+          args=(publish "${pkgs[0]}" --appId 9NBR9V8X3BWF --uploadTimeout 1800 --output-stream stdout)
           if [ "$MODE" != auto ]; then args+=(--noCommit); fi
           msstore "${args[@]}"

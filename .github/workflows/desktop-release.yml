@@ -721,7 +721,7 @@ jobs:
           pkgs=(store-package/*.msix)
           if [ "${#pkgs[@]}" -ne 1 ]; then echo "::error::expected exactly one .msix, found ${#pkgs[@]}"; exit 1; fi
           # ~160 MB package; the default 100 s blob upload timeout is too tight.
-          args=(publish "${pkgs[0]}" --appId 9PBN6G8K2B7F --uploadTimeout 1800 --output-stream stdout)
+          args=(publish "${pkgs[0]}" --appId 9NBR9V8X3BWF --uploadTimeout 1800 --output-stream stdout)
           if [ "$MODE" != auto ]; then args+=(--noCommit); fi
           msstore "${args[@]}"
 
